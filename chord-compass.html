@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chord Compass · Thomas Music Studio</title>
+<meta name="description" content="Build a chord on the keyboard and Chord Compass names it and explains how it works. A free practice tool from Thomas Music Studio in Lilburn, GA.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+  :root {
+    --teal:        #2A7F7B;
+    --teal-bright: #4FC9C2;
+    --teal-light:  #DCEBE9;
+    --teal-dark:   #1d5a57;
+    --marigold:    #F4A93C;
+    --clay:        #C75D4A;
+    --ivory:       #FBF6EC;
+    --sand:        #F2E4CA;
+    --charcoal:    #2B2A28;
+    --muted:       #8a8884;
+    --border:      rgba(43,42,40,0.12);
+    /* Keyboard geometry, recomputed by layoutKeyboard() so the full C2-B5
+       range fits on-screen in phone landscape. */
+    --wk: 42px;
+    --bk: 26px;
+    --kb-h: 170px;
+    --bk-h: 104px;
+  }
+
+  * { box-sizing: border-box; margin:0; padding:0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ivory);
+    color: var(--charcoal);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 16px 40px;
+  }
+
+  /* ── Lab nav (shared across Play Well Lab modules) ─────────── */
+  .lab-nav {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .lab-nav .lab-name {
+    font-weight: 700;
+    color: var(--teal-dark);
+    text-decoration: none;
+    letter-spacing: 0.2px;
+  }
+  .lab-nav .lab-tabs { display: flex; gap: 4px; }
+  .lab-nav .lab-tabs a {
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 18px;
+    border: 1.5px solid transparent;
+  }
+  .lab-nav .lab-tabs a.active {
+    color: #fff;
+    background: var(--teal);
+  }
+  .lab-nav .lab-tabs a:not(.active):hover { border-color: var(--border); color: var(--teal-dark); }
+
+  header { text-align: center; margin-bottom: 14px; }
+  header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    letter-spacing: -0.3px;
+  }
+  header p {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .seg {
+    display: inline-flex;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    padding: 8px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .seg button.active { background: var(--teal); color: #fff; }
+
+  .icon-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 24px;
+    padding: 8px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .icon-btn.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  .volume-row {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted);
+    margin-top: 8px;
+  }
+  .volume-row input[type="range"] { flex: 1; accent-color: var(--teal); }
+
+  .sound-select {
+    margin-top: 8px;
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    background: #fff;
+    color: var(--charcoal);
+  }
+
+  /* ── Menu tab (sticks out from the right edge) ───────────── */
+  .menu-btn {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    border: 1.5px solid var(--border);
+    border-right: none;
+    background: #fff;
+    border-radius: 12px 0 0 12px;
+    width: 36px; height: 64px;
+    font-size: 17px;
+    color: var(--charcoal);
+    cursor: pointer;
+    box-shadow: -3px 0 10px rgba(43,42,40,0.08);
+    transition: opacity 0.15s, border-color 0.12s, color 0.12s;
+    z-index: 48;
+  }
+  .menu-btn:hover { border-color: var(--teal); color: var(--teal-dark); }
+  .menu-btn.hidden { opacity: 0; pointer-events: none; }
+
+  /* ── Result row (result card + chord-info card side by side) ───── */
+  .result-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    max-width: 100%;
+  }
+
+  /* ── Result card ───────────────────────────────────────── */
+  .result-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 28px;
+    text-align: center;
+    min-width: 280px;
+    max-width: 90vw;
+    margin-bottom: 0;
+    box-shadow: 0 4px 20px rgba(43,42,40,0.06);
+  }
+  .result-card .chord-name {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    min-height: 40px;
+  }
+  .result-card .chord-detail {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    min-height: 18px;
+  }
+  .result-card .chord-poly {
+    font-size: 12.5px;
+    color: var(--clay);
+    margin-top: 4px;
+    font-weight: 600;
+    min-height: 16px;
+  }
+  .result-card .chord-alt {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-style: italic;
+  }
+  .action-row {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .action-row button {
+    border: none;
+    border-radius: 24px;
+    padding: 9px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  #play-chord-btn { background: var(--clay); color: #fff; }
+  #play-chord-btn:hover { background: #b14e3d; }
+  #play-chord-btn.holding {
+    background: var(--marigold);
+    color: var(--charcoal);
+    animation: flashHold 1s ease-in-out infinite;
+  }
+  @keyframes flashHold {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  #save-chord-btn { background: var(--ivory); border: 1.5px solid var(--border); color: var(--charcoal); }
+  #save-chord-btn:hover { border-color: var(--teal); color: var(--teal-dark); }
+  #save-chord-btn:disabled, #play-chord-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── Education card ────────────────────────────────────── */
+  .edu-card {
+    background: var(--teal-light);
+    border-radius: 14px;
+    padding: 16px 22px;
+    margin-bottom: 0;
+    max-width: 320px;
+    width: 100%;
+    flex: 1 1 280px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    text-align: left;
+  }
+  .edu-card .edu-row { margin-bottom: 6px; }
+  .edu-card .edu-row:last-child { margin-bottom: 0; }
+  .edu-card .edu-label {
+    font-weight: 700;
+    color: var(--teal-dark);
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 1px;
+  }
+  .edu-card .dest-item { margin-bottom: 6px; }
+  .edu-card .dest-item:last-child { margin-bottom: 0; }
+  .edu-card .dest-context {
+    display: block;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  /* ── Keyboard ──────────────────────────────────────────── */
+  .keyboard-wrap {
+    overflow-x: auto;
+    max-width: 100vw;
+    padding-bottom: 8px;
+  }
+  .keyboard {
+    position: relative;
+    height: var(--kb-h);
+    display: flex;
+    margin: 0 auto;
+  }
+  .key {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background 0.08s, border-color 0.08s, box-shadow 0.08s;
+  }
+  .white-key {
+    width: var(--wk);
+    height: var(--kb-h);
+    background: #fff;
+    border: 1px solid var(--charcoal);
+    border-radius: 0 0 6px 6px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .white-key .label {
+    position: absolute;
+    bottom: 8px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .white-key.selected { background: var(--teal); border-color: var(--teal-dark); }
+  .white-key.selected .label { color: #fff; }
+  .white-key.reveal { box-shadow: inset 0 0 0 3px var(--marigold); }
+
+  .black-key {
+    width: var(--bk);
+    height: var(--bk-h);
+    background: var(--charcoal);
+    border-radius: 0 0 4px 4px;
+    position: absolute;
+    top: 0;
+    z-index: 2;
+  }
+  .black-key.selected { background: var(--teal-bright); }
+  .black-key.reveal { box-shadow: inset 0 0 0 3px var(--marigold); }
+  .black-key .label {
+    position: absolute;
+    bottom: 6px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 9.5px;
+    color: rgba(255,255,255,0.75);
+    pointer-events: none;
+  }
+  .black-key.selected .label { color: var(--charcoal); font-weight: 700; }
+
+  /* ── Bass octave (lowest octave, used for slash-chord bass notes) ── */
+  .bass-octave.white-key { background: var(--sand); }
+  .bass-octave.white-key.selected { background: var(--clay); border-color: var(--clay); }
+  .bass-octave.white-key.selected .label { color: #fff; }
+  .bass-octave.black-key { background: #6b4636; }
+  .bass-octave.black-key.selected { background: var(--clay); }
+  .bass-octave.suggest:not(.selected) { box-shadow: inset 0 0 0 3px var(--teal-bright); }
+  .bass-divider { border-right: 2px dashed var(--border); }
+  .keyboard-caption {
+    text-align: center;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ── Controls ──────────────────────────────────────────── */
+  .controls {
+    margin-top: 24px;
+    display: flex; align-items: center; gap: 18px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .clear-btn {
+    border: none; background: var(--clay); color: #fff;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 12.5px;
+    padding: 9px 22px; border-radius: 24px; cursor: pointer; transition: background 0.12s;
+  }
+  .clear-btn:hover { background: #b14e3d; }
+
+  /* ── Quiz panel ────────────────────────────────────────── */
+  .quiz-panel {
+    margin-top: 26px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 24px;
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+  }
+  .quiz-panel h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    margin-bottom: 10px;
+  }
+  .quiz-target {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--charcoal);
+    margin-bottom: 10px;
+  }
+  .quiz-feedback {
+    font-size: 13.5px;
+    font-weight: 700;
+    min-height: 20px;
+    margin: 8px 0;
+  }
+  .quiz-feedback.correct { color: var(--marigold); }
+  .quiz-feedback.wrong { color: var(--clay); }
+  .quiz-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .quiz-actions button {
+    border: none; border-radius: 24px; padding: 9px 18px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  #quiz-check { background: var(--teal); color: #fff; }
+  #quiz-play { background: var(--teal-light); color: var(--teal-dark); }
+  #quiz-reveal { background: var(--ivory); border: 1.5px solid var(--border); color: var(--charcoal); }
+  #quiz-next { background: var(--clay); color: #fff; }
+
+  /* ── Collection panel ──────────────────────────────────── */
+  .collection-empty {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .collection-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .collection-item .ci-name { font-weight: 600; cursor: pointer; }
+  .collection-item .ci-name:hover { color: var(--teal-dark); }
+  .collection-item .ci-del {
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px;
+  }
+  .collection-item .ci-del:hover { color: var(--clay); }
+
+  /* ── Legend ────────────────────────────────────────────── */
+  .legend {
+    margin-top: 22px; display: flex; gap: 18px; flex-wrap: wrap;
+    justify-content: center; font-size: 12px; color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 16px; height: 16px; border-radius: 4px; display: inline-block; border: 1px solid var(--border); }
+
+  /* ── Side drawer ───────────────────────────────────────── */
+  .drawer-overlay {
+    position: fixed; inset: 0;
+    background: rgba(43,42,40,0.25);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 49;
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 300px;
+    max-width: 85vw;
+    background: var(--ivory);
+    border-left: 1.5px solid var(--border);
+    box-shadow: -4px 0 18px rgba(43,42,40,0.12);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1.5px solid var(--border);
+    flex-shrink: 0;
+  }
+  .drawer-header h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--teal-dark);
+  }
+  .drawer-close {
+    background: none; border: none; font-size: 18px; line-height: 1;
+    color: var(--muted); cursor: pointer; padding: 4px;
+  }
+  .drawer-close:hover { color: var(--clay); }
+  .drawer-body {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px 18px 24px;
+  }
+  .drawer-section {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .drawer-section:last-child { border-bottom: none; }
+  .drawer-section .section-label {
+    display: block;
+    font-weight: 700;
+    color: var(--teal-dark);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+  .drawer .legend {
+    margin-top: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  .drawer-link {
+    display: block;
+    text-decoration: none;
+    color: var(--charcoal);
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 6px;
+  }
+  .drawer-link:hover { border-color: var(--teal); color: var(--teal-dark); }
+
+  /* ── About / Help text ─────────────────────────────────── */
+  .about-text {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .about-text:last-child { margin-bottom: 0; }
+  .about-text strong { color: var(--charcoal); }
+
+  /* ── Toggle switch ─────────────────────────────────────── */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; cursor: pointer;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 38px; height: 22px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .slider {
+    position: absolute; inset: 0;
+    background: var(--border);
+    border-radius: 22px;
+    transition: background 0.15s;
+  }
+  .switch .slider::before {
+    content: "";
+    position: absolute;
+    height: 16px; width: 16px;
+    left: 3px; bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.15s;
+  }
+  .switch input:checked + .slider { background: var(--teal); }
+  .switch input:checked + .slider::before { transform: translateX(16px); }
+
+  /* ── Coming-soon placeholders / badges ─────────────────── */
+  .badge {
+    background: var(--sand);
+    color: var(--clay);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: 6px;
+    padding: 2px 6px;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+  .placeholder-entry,
+  .collection-item.future {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    opacity: 0.7;
+  }
+
+  /* ── Rotate hint (portrait phones) ─────────────────────── */
+  .rotate-hint {
+    position: fixed;
+    left: 12px; right: 12px; bottom: 12px;
+    background: var(--charcoal);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 60;
+    box-shadow: 0 6px 24px rgba(43,42,40,0.3);
+  }
+  .rotate-hint.show { display: flex; }
+  .rotate-hint button {
+    background: none; border: none; color: #fff;
+    font-size: 16px; cursor: pointer; padding: 2px 6px; flex-shrink: 0;
+  }
+
+  /* ── Footer ────────────────────────────────────────────── */
+  .site-footer {
+    margin-top: 36px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 560px;
+  }
+  .site-footer a { color: var(--teal); text-decoration: none; }
+  .site-footer .brand-line { font-weight: 600; color: var(--charcoal); }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 22px; }
+  }
+
+  /* ── Landscape phone mode (Ben's ship condition, PRD §4.1a):
+     the full C2-B5 keyboard fits on screen, page chrome compresses so the
+     keys get maximum height. Uses dvh so iOS Safari's URL bar is handled. ── */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { padding: 6px 8px 10px; }
+    .lab-nav { margin-bottom: 4px; font-size: 11px; }
+    .lab-nav .lab-tabs a { padding: 3px 9px; }
+    header { margin-bottom: 4px; display: flex; align-items: baseline; gap: 10px; justify-content: center; }
+    header h1 { font-size: 16px; }
+    header p { display: none; }
+    .result-row { gap: 8px; margin-bottom: 6px; }
+    .result-card { padding: 6px 14px; min-width: 240px; border-radius: 10px; }
+    .result-card .chord-name { font-size: 18px; min-height: 24px; }
+    .result-card .chord-detail { font-size: 10.5px; margin-top: 1px; min-height: 0; }
+    .result-card .chord-poly { font-size: 10px; margin-top: 1px; min-height: 0; }
+    .result-card .chord-alt { font-size: 9.5px; }
+    .action-row { margin-top: 4px; gap: 6px; }
+    .action-row button { padding: 5px 12px; font-size: 10.5px; }
+    .edu-card { display: none !important; }
+    .keyboard-wrap { padding-bottom: 2px; }
+    .keyboard-caption { display: none; }
+    .controls { margin-top: 6px; gap: 10px; }
+    .controls .seg button { padding: 4px 10px; font-size: 10.5px; }
+    .clear-btn { padding: 5px 14px; font-size: 10.5px; }
+    .quiz-panel { margin-top: 6px; padding: 8px 12px; }
+    .quiz-panel h3 { margin-bottom: 4px; font-size: 12px; }
+    .quiz-target { font-size: 16px; margin-bottom: 4px; }
+    .quiz-feedback { margin: 4px 0; min-height: 14px; font-size: 11px; }
+    .quiz-actions button { padding: 5px 10px; font-size: 10.5px; }
+    .legend { display: none; }
+    .site-footer { display: none; }
+    .rotate-hint { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="lab-nav">
+  <a class="lab-name" href="index.html">🎼 Play Well Lab</a>
+  <span class="lab-tabs">
+    <a class="active" href="chord-compass.html">🎹 Chord Compass</a>
+    <a href="circle-of-fifths.html" id="circle-tab-link">🌀 Circle of Fifths</a>
+  </span>
+</nav>
+
+<header>
+  <h1>🎹 Chord Compass</h1>
+  <p>Thomas Music Studio · click keys to build a chord</p>
+</header>
+
+<button class="menu-btn" id="menu-btn" title="Menu">☰</button>
+
+<div class="result-row">
+  <div class="result-card">
+    <div class="chord-name" id="chord-name">No chord yet</div>
+    <div class="chord-detail" id="chord-detail">Click 2+ keys on the keyboard</div>
+    <div class="chord-poly" id="chord-poly"></div>
+    <div class="chord-alt" id="chord-alt"></div>
+    <div class="action-row">
+      <button id="play-chord-btn" disabled>▶ Play Chord</button>
+      <button id="save-chord-btn" disabled>⭐ Save to Collection</button>
+    </div>
+  </div>
+
+  <div class="edu-card" id="edu-card" style="display:none;">
+    <div class="edu-row"><span class="edu-label">Plain-Language Name</span><span id="edu-plain"></span></div>
+    <div class="edu-row"><span class="edu-label">Musical Function</span><span id="edu-function"></span></div>
+    <div class="edu-row" id="edu-key-row" style="display:none;">
+      <span class="edu-label">In Your Key</span>
+      <span id="edu-key"></span>
+    </div>
+    <div class="edu-row" id="edu-dest-row" style="display:none;">
+      <span class="edu-label">Where This Could Go</span>
+      <div id="edu-dest"></div>
+    </div>
+  </div>
+</div>
+
+<div class="keyboard-wrap">
+  <div class="keyboard" id="keyboard"></div>
+</div>
+<div class="keyboard-caption">← Bass octave (tap a note here for slash chords, e.g. C/G)</div>
+
+<div class="controls">
+  <div class="seg" id="inversion-seg">
+    <button data-inv="0" class="active">Root</button>
+    <button data-inv="1">1st</button>
+    <button data-inv="2">2nd</button>
+    <button data-inv="3">3rd</button>
+  </div>
+  <button class="clear-btn" id="clear-btn">Clear</button>
+</div>
+
+<!-- QUIZ MODE -->
+<div class="quiz-panel" id="quiz-panel" style="display:none;">
+  <div class="seg" id="difficulty-seg" style="margin-bottom:8px;">
+    <button data-diff="beginner" class="active">Beginner</button>
+    <button data-diff="intermediate">Intermediate</button>
+    <button data-diff="advanced">Advanced</button>
+  </div>
+  <div class="seg" id="level-seg" style="margin-bottom:12px;">
+    <button data-level="1" class="active">Level 1: Root Position</button>
+    <button data-level="2">Level 2: + Inversions</button>
+  </div>
+  <h3>Build this chord:</h3>
+  <div class="quiz-target" id="quiz-target">Choose a challenge</div>
+  <div class="quiz-feedback" id="quiz-feedback"></div>
+  <div class="quiz-actions">
+    <button id="quiz-check">Check Answer</button>
+    <button id="quiz-play">▶ Play My Answer</button>
+    <button id="quiz-reveal">Reveal Answer</button>
+    <button id="quiz-next">Next →</button>
+  </div>
+</div>
+
+<!-- Rotate hint (portrait phones only, dismissible) -->
+<div class="rotate-hint" id="rotate-hint">
+  <span>Rotate your phone for the full keyboard 📱↷</span>
+  <button id="rotate-hint-close" title="Dismiss">✕</button>
+</div>
+
+<footer class="site-footer">
+  <div class="brand-line">Thomas Music Studio · play well together</div>
+  <div>Chord Compass is part of the Play Well Lab, free practice tools for students and friends of the studio.</div>
+  <div>Piano, Wurlitzer and string sounds: FluidR3 GM soundfont (MIT license) via soundfont-player.</div>
+</footer>
+
+<!-- ☰ SIDE DRAWER -->
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h2>🎹 Chord Compass</h2>
+    <button class="drawer-close" id="drawer-close" type="button">✕</button>
+  </div>
+  <div class="drawer-body">
+
+    <div class="drawer-section">
+      <span class="section-label">Mode</span>
+      <div class="seg" id="mode-seg">
+        <button data-mode="explore" class="active">🔍 Explore</button>
+        <button data-mode="quiz">📝 Quiz</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Key</span>
+      <select class="sound-select" id="key-select"></select>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Sound</span>
+      <button class="icon-btn" id="sound-toggle">🔇 Sound Off</button>
+      <select class="sound-select" id="sound-select" style="display:none;">
+        <option value="piano">🎹 Piano</option>
+        <option value="wurli">🎹 Wurlitzer</option>
+        <option value="strings">🎻 Strings (sustained)</option>
+      </select>
+      <div class="volume-row" id="volume-row" style="display:none;">
+        🔉 <input type="range" id="volume" min="0" max="1" step="0.01" value="0.77">
+      </div>
+      <div id="sample-status" style="font-size:11px; color:var(--muted); margin-top:6px; display:none;"></div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">⭐ My Chord Collection</span>
+      <div id="collection-list"></div>
+      <div class="collection-item future">
+        <span>Bm7♭5 / E7♯5♯9 / Am7 (progression)</span>
+        <span class="badge">coming soon</span>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Play Well Lab</span>
+      <a class="drawer-link" href="circle-of-fifths.html" id="drawer-circle-link">🌀 Circle of Fifths</a>
+      <a class="drawer-link" href="index.html">🎼 All Lab tools</a>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Legend</span>
+      <div class="legend">
+        <span><span class="swatch" style="background:var(--teal);"></span> Selected white key</span>
+        <span><span class="swatch" style="background:var(--teal-bright);"></span> Selected black key</span>
+        <span><span class="swatch" style="background:var(--clay);"></span> Bass note</span>
+        <span><span class="swatch" style="border:3px solid var(--teal-bright);background:var(--sand);"></span> Suggested bass note</span>
+        <span><span class="swatch" style="border:3px solid var(--marigold);background:#fff;"></span> Quiz answer reveal</span>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Chord Info</span>
+      <label class="toggle-row" for="edu-visible-toggle">
+        <span>Show Chord Info card</span>
+        <span class="switch">
+          <input type="checkbox" id="edu-visible-toggle" checked>
+          <span class="slider"></span>
+        </span>
+      </label>
+    </div>
+
+    <div class="drawer-section">
+      <div class="placeholder-entry"><span>🎹 MIDI Input</span><span class="badge">coming soon</span></div>
+      <div class="placeholder-entry"><span>👤 My Profile</span><span class="badge">coming soon</span></div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">About / Help</span>
+      <p class="about-text">
+        Click keys to build a chord: <strong>Chord Compass</strong> names it
+        and explains how it works. Tap a note in the sand-colored bass octave
+        (left of the divider) to hear it as a slash-chord bass note (e.g. C/G).
+      </p>
+      <p class="about-text">
+        Try the 7-3-6 progression: <strong>Bm7♭5</strong> (B,D,F,A) →
+        <strong>E7♯5♯9</strong> (E,G♯,C,D,G) → <strong>Am7</strong> (A,C,E,G).
+      </p>
+      <p class="about-text">
+        Set your <strong>Key</strong> above so "Where This Could Go" and "In
+        Your Key" can describe chords in proper context. Switch to
+        <strong>Quiz</strong> mode to test yourself, and use <strong>Sound</strong>
+        to pick an instrument and hear chords played back.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script src="chord-engine.js"></script>
+<!-- Free sampled instruments (FluidR3 soundfont via soundfont-player) for the
+     Piano/Wurlitzer/Strings sound options. Falls back to a silent built-in
+     synth if this fails to load (e.g. offline). -->
+<script src="https://unpkg.com/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
+<script>
+// NOTE_NAMES, WHITE_PCS, BLACK_PCS, CORE_QUALITIES, TENSION_*, detectChord, etc.
+// are provided by chord-engine.js (shared with circle-of-fifths.html and
+// chord-compass-admin.html).
+
+// ── Build 4-octave key list (C2–B5) ──────────────────────────
+// Octave 2 is the "bass octave": a note selected there is the slash-chord
+// bass note rather than a chord tone. Octaves 3–5 are the main chord range.
+const keys = [];
+for (let octave = 2; octave <= 5; octave++) {
+  for (let pc = 0; pc <= 11; pc++) {
+    if (WHITE_PCS.includes(pc) || BLACK_PCS.includes(pc)) {
+      keys.push({
+        pc, octave,
+        name: NOTE_NAMES[pc] + octave,
+        isBlack: BLACK_PCS.includes(pc),
+        isBass: octave === 2,
+        midi: octave * 12 + pc
+      });
+    }
+  }
+}
+
+// ── Render keyboard ───────────────────────────────────────────
+const kb = document.getElementById('keyboard');
+let whiteTotal = 0;
+
+keys.forEach((key, idx) => {
+  const el = document.createElement('div');
+  el.className = 'key ' + (key.isBlack ? 'black-key' : 'white-key');
+  if (key.isBass) el.classList.add('bass-octave');
+  el.dataset.idx = idx;
+
+  const label = document.createElement('div');
+  label.className = 'label';
+  label.textContent = key.pc === 0 ? 'C' + key.octave : '';
+  el.appendChild(label);
+
+  if (key.isBlack) {
+    // Positioned in layoutKeyboard(); remember which white key precedes it.
+    key.afterWhite = whiteTotal;
+  } else {
+    whiteTotal++;
+    // Mark the last white key of the bass octave with a divider, so it's
+    // visually clear where the bass register ends and the chord range begins.
+    if (key.isBass && key.pc === 11) el.classList.add('bass-divider');
+  }
+
+  el.addEventListener('click', () => toggleKey(idx));
+  kb.appendChild(el);
+});
+
+// ── Responsive keyboard geometry ─────────────────────────────
+// Desktop keeps the classic 42px keys. In phone landscape the full C2–B5
+// keyboard must fit on screen at once (PRD §4.1a), so key width derives from
+// the viewport and key height from dvh; below 24px keys we fall back to the
+// portrait scroll behavior rather than making keys untappable.
+const MIN_WK = 24;
+function isCompactLandscape() {
+  return window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+}
+function layoutKeyboard() {
+  const root = document.documentElement.style;
+  let wk, kbH;
+  if (isCompactLandscape()) {
+    wk = Math.max(MIN_WK, Math.floor((window.innerWidth - 18) / whiteTotal));
+    // Keys take whatever height the compressed chrome leaves, ~42-50dvh.
+    const free = window.innerHeight
+      - (document.querySelector('.result-row')?.offsetHeight || 0)
+      - (document.getElementById('quiz-panel').style.display !== 'none'
+          ? (document.getElementById('quiz-panel')?.offsetHeight || 0) : 0)
+      - (document.querySelector('header')?.offsetHeight || 0)
+      - (document.querySelector('.controls')?.offsetHeight || 0) - 30;
+    kbH = Math.min(200, Math.max(96, free));
+  } else if (window.innerWidth <= 600) {
+    wk = 34; kbH = 140;
+  } else {
+    wk = 42; kbH = 170;
+  }
+  const bk = Math.round(wk * 0.62);
+  root.setProperty('--wk', wk + 'px');
+  root.setProperty('--bk', bk + 'px');
+  root.setProperty('--kb-h', kbH + 'px');
+  root.setProperty('--bk-h', Math.round(kbH * 0.61) + 'px');
+  kb.style.width = (whiteTotal * wk) + 'px';
+  keys.forEach((key, idx) => {
+    if (!key.isBlack) return;
+    const el = kb.children[idx];
+    el.style.left = (key.afterWhite * wk - bk / 2) + 'px';
+  });
+}
+layoutKeyboard();
+window.addEventListener('resize', layoutKeyboard);
+window.addEventListener('orientationchange', () => setTimeout(layoutKeyboard, 150));
+
+// ── Rotate hint (portrait phones, one-time dismissible) ──────
+const rotateHint = document.getElementById('rotate-hint');
+function updateRotateHint() {
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
+  const isPortrait = window.matchMedia('(orientation: portrait)').matches;
+  const dismissed = localStorage.getItem('cc_rotate_hint_dismissed') === 'true';
+  rotateHint.classList.toggle('show', isTouch && isPortrait && window.innerWidth < 700 && !dismissed);
+}
+document.getElementById('rotate-hint-close').addEventListener('click', () => {
+  localStorage.setItem('cc_rotate_hint_dismissed', 'true');
+  updateRotateHint();
+});
+updateRotateHint();
+window.addEventListener('resize', updateRotateHint);
+window.addEventListener('orientationchange', () => setTimeout(updateRotateHint, 150));
+
+// ── Side drawer ────────────────────────────────────────────────
+const drawer = document.getElementById('drawer');
+const drawerOverlay = document.getElementById('drawer-overlay');
+const menuBtn = document.getElementById('menu-btn');
+function openDrawer() {
+  drawer.classList.add('open');
+  drawerOverlay.classList.add('open');
+  menuBtn.classList.add('hidden');
+}
+function closeDrawer() {
+  drawer.classList.remove('open');
+  drawerOverlay.classList.remove('open');
+  menuBtn.classList.remove('hidden');
+}
+document.getElementById('menu-btn').addEventListener('click', openDrawer);
+document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+drawerOverlay.addEventListener('click', closeDrawer);
+
+// ── Key selector (controlled from the drawer) ──────────────────
+// Lets the player set the key they're playing in, so the Chord Info card
+// can show "In Your Key" (a roman-numeral function) for the current chord.
+const keySelect = document.getElementById('key-select');
+NOTE_NAMES.forEach((name, pc) => {
+  const opt = document.createElement('option');
+  opt.value = pc;
+  opt.textContent = name;
+  keySelect.appendChild(opt);
+});
+let currentKeyPC = parseInt(localStorage.getItem('cc_key'), 10);
+if (isNaN(currentKeyPC) || currentKeyPC < 0 || currentKeyPC > 11) currentKeyPC = 0;
+keySelect.value = currentKeyPC;
+keySelect.addEventListener('change', () => {
+  currentKeyPC = parseInt(keySelect.value, 10);
+  localStorage.setItem('cc_key', currentKeyPC);
+  syncCircleLinks();
+  update();
+});
+
+// Cross-links into the Circle of Fifths carry the current key context.
+function syncCircleLinks() {
+  const href = `circle-of-fifths.html?key=${currentKeyPC}`;
+  document.getElementById('circle-tab-link').href = href;
+  document.getElementById('drawer-circle-link').href = href;
+}
+syncCircleLinks();
+
+// ── Chord-info card visibility (controlled from the drawer) ────
+let eduVisible = localStorage.getItem('cc_edu_visible') !== 'false';
+const eduVisibleToggle = document.getElementById('edu-visible-toggle');
+eduVisibleToggle.checked = eduVisible;
+eduVisibleToggle.addEventListener('change', () => {
+  eduVisible = eduVisibleToggle.checked;
+  localStorage.setItem('cc_edu_visible', eduVisible);
+  update();
+});
+
+// ── Selection state ──────────────────────────────────────────
+const selected = new Set(); // set of key indices
+
+// Split the current selection into chord-tone keys (octaves 3-5) and the
+// bass-octave pitch class (octave 2), if any. Only one bass note is allowed
+// at a time, since a chord can only have one bass note.
+function getSelectionParts() {
+  const all = [...selected].map(idx => keys[idx]);
+  const bassKey = all.find(k => k.isBass);
+  const chordKeys = all.filter(k => !k.isBass);
+  return { chordKeys, bassPC: bassKey ? bassKey.pc : null };
+}
+
+function toggleKey(idx) {
+  const key = keys[idx];
+  if (selected.has(idx)) {
+    selected.delete(idx);
+  } else {
+    if (key.isBass) {
+      // Only one bass note at a time — replace any existing selection.
+      [...selected].forEach(i => { if (keys[i].isBass) selected.delete(i); });
+    }
+    selected.add(idx);
+    if (soundEnabled) {
+      ensureAudioCtx();
+      ensureSfInstrument(soundChoice);
+      playNote(keys[idx].midi, 0.5);
+    }
+  }
+  syncHeldChord();
+  render();
+  update();
+}
+
+function render() {
+  document.querySelectorAll('.key').forEach(el => {
+    const idx = parseInt(el.dataset.idx);
+    el.classList.toggle('selected', selected.has(idx));
+    el.classList.remove('reveal');
+  });
+}
+
+let lastResult = null;
+
+function update() {
+  const { chordKeys, bassPC } = getSelectionParts();
+  const uniquePCs = [...new Set(chordKeys.map(k => k.pc))].sort((a,b)=>a-b);
+  const lowest = chordKeys.reduce((min, k) => (!min || k.midi < min.midi) ? k : min, null);
+  const result = detectChord(uniquePCs, lowest ? lowest.pc : -1, bassPC);
+  lastResult = result;
+
+  document.getElementById('chord-name').textContent = result.name;
+  document.getElementById('chord-detail').textContent = result.detail || '';
+  document.getElementById('chord-poly').textContent = result.poly || '';
+
+  const altEl = document.getElementById('chord-alt');
+  altEl.textContent = (result.alternates && result.alternates.length)
+    ? `Could also be read as: ${result.alternates.join(' or ')}`
+    : '';
+
+  const eduCard = document.getElementById('edu-card');
+  if (result.education && mode === 'explore' && eduVisible) {
+    const { plain, function: func, why } = result.education;
+    document.getElementById('edu-plain').textContent = plain;
+    document.getElementById('edu-function').textContent = `${func} ${why}`;
+
+    const keyRow = document.getElementById('edu-key-row');
+    const roman = getRomanNumeral(result.root, result.core, currentKeyPC);
+    if (roman !== null) {
+      document.getElementById('edu-key').textContent = `${roman} in ${NOTE_NAMES[currentKeyPC]} Major`;
+      keyRow.style.display = 'flex';
+    } else {
+      keyRow.style.display = 'none';
+    }
+
+    const destRow = document.getElementById('edu-dest-row');
+    const destEl = document.getElementById('edu-dest');
+    if (result.destinations && result.destinations.length) {
+      destEl.innerHTML = result.destinations.map(d =>
+        `<div class="dest-item"><strong>${d.name}</strong><span class="dest-context">${d.context}</span></div>`
+      ).join('');
+      destRow.style.display = 'block';
+    } else {
+      destRow.style.display = 'none';
+    }
+
+    eduCard.style.display = 'block';
+  } else {
+    eduCard.style.display = 'none';
+  }
+
+  updateInversionButtons(result);
+
+  const hasChord = result.type === 'chord';
+  document.getElementById('play-chord-btn').disabled = selected.size === 0;
+  document.getElementById('save-chord-btn').disabled = !hasChord;
+
+  // Highlight bass-octave keys whose pitch class would give an interesting
+  // alternate reading (a tied interpretation, an I/IV-bass, or a
+  // relative-minor framing) for the chord currently on the keyboard.
+  const suggestions = (mode === 'explore' && hasChord) ? result.suggestedBassPCs : [];
+  document.querySelectorAll('.key.bass-octave').forEach(el => {
+    const pc = keys[parseInt(el.dataset.idx)].pc;
+    el.classList.toggle('suggest', suggestions.includes(pc));
+  });
+}
+
+// ── Inversion toggle ─────────────────────────────────────────
+// Show only as many inversion buttons as the chord has tones, capped at 4
+// (Root/1st/2nd/3rd) — no 3rd inversion until a chord has 4+ notes.
+function updateInversionButtons(result) {
+  const seg = document.getElementById('inversion-seg');
+  const buttons = [...seg.querySelectorAll('button')];
+  const numTones = result.chordTones ? result.chordTones.length : 0;
+  const maxButtons = Math.min(Math.max(numTones, 1), 4);
+  buttons.forEach((b, i) => {
+    b.style.display = i < maxButtons ? '' : 'none';
+  });
+}
+
+document.getElementById('inversion-seg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn || btn.style.display === 'none') return;
+  document.querySelectorAll('#inversion-seg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const invIdx = parseInt(btn.dataset.inv);
+  const { chordKeys, bassPC } = getSelectionParts();
+  if (chordKeys.length < 3) return;
+
+  const uniquePCs = [...new Set(chordKeys.map(k => k.pc))].sort((a,b)=>a-b);
+  const lowest = chordKeys.reduce((min, k) => (!min || k.midi < min.midi) ? k : min, null);
+  const result = detectChord(uniquePCs, lowest.pc, bassPC);
+  if (result.type !== 'chord' || invIdx >= result.chordTones.length) return;
+
+  const chordTones = result.chordTones.map(iv => (result.root + iv) % 12);
+  const rotated = chordTones.slice(invIdx).concat(chordTones.slice(0, invIdx));
+
+  let octave = 4, prevPC = -1;
+  const newSelection = new Set();
+  rotated.forEach(pc => {
+    if (pc <= prevPC) octave++;
+    prevPC = pc;
+    const matchIdx = keys.findIndex(k => k.pc === pc && k.octave === octave);
+    if (matchIdx >= 0) newSelection.add(matchIdx);
+  });
+
+  // Replace only the chord-tone keys — leave the bass-octave selection (if any) intact.
+  [...selected].forEach(i => { if (!keys[i].isBass) selected.delete(i); });
+  newSelection.forEach(i => selected.add(i));
+  syncHeldChord();
+  render();
+  update();
+});
+
+// ── Clear ─────────────────────────────────────────────────────
+document.getElementById('clear-btn').addEventListener('click', () => {
+  if (heldNotes.size > 0) stopHeldChord();
+  selected.clear();
+  document.querySelectorAll('#inversion-seg button').forEach(b => b.classList.remove('active'));
+  document.querySelector('#inversion-seg button[data-inv="0"]').classList.add('active');
+  render();
+  update();
+});
+
+/* ════════════════════════════════════════════════════════════
+   SOUND — sampled instruments (Piano/Wurlitzer/Strings via
+   soundfont-player), with the additive synth kept as a silent
+   fallback for offline use or sample-load failure.
+   Routed through a master compressor + per-voice gain scaling so chords
+   with many notes don't clip/distort.
+   ════════════════════════════════════════════════════════════ */
+let audioCtx = null;
+let masterBus = null;
+let soundEnabled = localStorage.getItem('cc_sound_enabled') === 'true';
+let volume = parseFloat(localStorage.getItem('cc_volume') || '0.77');
+
+const soundToggle = document.getElementById('sound-toggle');
+const volumeRow = document.getElementById('volume-row');
+const volumeInput = document.getElementById('volume');
+volumeInput.value = volume;
+
+function ensureAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (!masterBus) {
+    const compressor = audioCtx.createDynamicsCompressor();
+    compressor.threshold.value = -22;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 4;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.25;
+    compressor.connect(audioCtx.destination);
+    masterBus = compressor;
+  }
+}
+
+// iOS Safari only allows audio after a user gesture: unlock the context on
+// the very first touch/click anywhere so the first key tap makes sound.
+document.addEventListener('pointerdown', function unlockAudioOnce() {
+  ensureAudioCtx();
+  if (soundEnabled) ensureSfInstrument(soundChoice);
+}, { once: true });
+
+function noteFreq(midi) {
+  // midi here = octave*12 + pitchClass; A4 (oct4, pc9) => midi 57 => 440Hz
+  return 440 * Math.pow(2, (midi - 57) / 12);
+}
+
+/* ── Sampled instruments (FluidR3 via soundfont-player CDN) ──
+   Loaded on demand per instrument; falls back to the silent synth
+   below if the library fails to load (e.g. offline). */
+const SOUND_OPTIONS = {
+  piano:   { instrument: 'acoustic_grand_piano', label: 'Piano',              sustain: false },
+  wurli:   { instrument: 'electric_piano_1',     label: 'Wurlitzer',          sustain: false },
+  strings: { instrument: 'string_ensemble_1',    label: 'Strings (sustained)',sustain: true  },
+};
+const SHARP_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+let soundChoice = localStorage.getItem('cc_sound_choice') || 'piano';
+if (!SOUND_OPTIONS[soundChoice]) soundChoice = 'piano';
+const sfPlayers = {}; // instrument name -> player object | null (failed) | undefined (not loaded)
+const sampleStatusEl = document.getElementById('sample-status');
+
+// Roughly balances perceived loudness between the sampled instruments and
+// the additive-synth fallback so the volume slider feels consistent either way.
+const SAMPLE_PEAK_BASE = 1.3;
+const SYNTH_PEAK_BASE = 0.6;
+
+function midiToNoteName(midi) {
+  // our midi -> standard MIDI (A4=69), then to e.g. "C#4"
+  const standard = midi + 12;
+  const pc = ((standard % 12) + 12) % 12;
+  const octave = Math.floor(standard / 12) - 1;
+  return SHARP_NAMES[pc] + octave;
+}
+
+function ensureSfInstrument(key) {
+  const opt = SOUND_OPTIONS[key];
+  const name = opt.instrument;
+  if (sfPlayers[name] !== undefined) return; // already loaded, loading, or failed
+
+  if (typeof Soundfont === 'undefined') {
+    sfPlayers[name] = null;
+    sampleStatusEl.textContent = '⚠️ Sample library failed to load: using fallback sound';
+    return;
+  }
+  sfPlayers[name] = null; // mark as "loading" so we don't re-request
+  sampleStatusEl.textContent = `⏳ Loading ${opt.label}…`;
+  Soundfont.instrument(audioCtx, name)
+    .then(player => {
+      sfPlayers[name] = player;
+      if (soundChoice === key) sampleStatusEl.textContent = '';
+    })
+    .catch(() => {
+      sfPlayers[name] = null;
+      if (soundChoice === key) sampleStatusEl.textContent = '⚠️ Could not load sound (offline?): using fallback';
+    });
+}
+
+/**
+ * @param {number} midi - our custom midi number (octave*12 + pitch class)
+ * @param {number} duration - note length in seconds
+ * @param {number|null} startTime - audioContext time to start, defaults to now
+ * @param {number} voices - how many notes are sounding at once (for gain scaling)
+ * @param {boolean} loop - loop the sample for the full duration instead of letting
+ *   it decay naturally (used for the sustained Strings hold)
+ * @returns {object|null} the soundfont play node (has .stop()), or null if using the synth fallback
+ */
+function playNote(midi, duration = 0.6, startTime = null, voices = 1, loop = false) {
+  ensureAudioCtx();
+  const t0 = startTime ?? audioCtx.currentTime;
+
+  const opt = SOUND_OPTIONS[soundChoice];
+  const player = sfPlayers[opt.instrument];
+  if (player) {
+    const gain = volume * (SAMPLE_PEAK_BASE / Math.sqrt(Math.max(voices, 1)));
+    return player.play(midiToNoteName(midi), t0, { duration, gain, loop });
+  }
+
+  return playSynthNote(midi, duration, t0, voices, loop);
+}
+
+function playSynthNote(midi, duration, t0, voices, loop = false) {
+  const freq = noteFreq(midi);
+  // Scale each voice down as polyphony increases, so full chords don't clip.
+  const peak = volume * (SYNTH_PEAK_BASE / Math.sqrt(Math.max(voices, 1)));
+
+  const env = audioCtx.createGain();
+  env.connect(masterBus);
+
+  // Additive "hammered string" timbre: a few harmonics with a fast,
+  // percussive decay that gets shorter for higher partials. Used as a
+  // silent fallback when the sampled instrument is off or hasn't loaded yet.
+  const partials = [
+    { mult: 1,  gain: 1.00, decay: 1.0 },
+    { mult: 2,  gain: 0.45, decay: 0.6 },
+    { mult: 3,  gain: 0.18, decay: 0.4 },
+    { mult: 4,  gain: 0.08, decay: 0.3 },
+  ];
+  const oscs = [];
+  partials.forEach(p => {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq * p.mult;
+    const g = audioCtx.createGain();
+    const peakP = peak * p.gain;
+    const sustainLevel = Math.max(peakP * 0.18, 0.0005);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(peakP, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(sustainLevel, t0 + 0.18 * p.decay + 0.05);
+    if (loop) {
+      // Hold at the sustain level until stop() releases it.
+      g.gain.setValueAtTime(sustainLevel, t0 + 0.18 * p.decay + 0.05);
+    } else {
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration * p.decay + 0.1);
+    }
+    osc.connect(g).connect(env);
+    osc.start(t0);
+    if (!loop) osc.stop(t0 + duration + 0.3);
+    oscs.push({ osc, g });
+  });
+
+  if (!loop) return null;
+
+  // Return a stoppable handle so a held synth-fallback note can be released
+  // like a sampled one (mirrors the soundfont play node's .stop()).
+  return {
+    stop() {
+      const releaseEnd = audioCtx.currentTime + 0.4;
+      oscs.forEach(({ osc, g }) => {
+        g.gain.cancelScheduledValues(audioCtx.currentTime);
+        g.gain.setValueAtTime(g.gain.value, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+        osc.stop(releaseEnd + 0.05);
+      });
+    }
+  };
+}
+
+// Notes currently held by a sustained-strings chord: Map<midi, handle>,
+// where each handle has .stop(). Also tracks the play/stop button state.
+let heldNotes = new Map();
+
+// Shared by every handle in `heldNotes` so that adding/removing notes while
+// holding rebalances everyone's gain (re-applied on each retrigger cycle).
+let heldVoices = { count: 0 };
+
+function setPlayButtonHeld(held) {
+  const btn = document.getElementById('play-chord-btn');
+  btn.classList.toggle('holding', held);
+  btn.textContent = held ? '■ Stop Chord' : '▶ Play Chord';
+}
+
+function stopHeldChord() {
+  heldNotes.forEach(handle => { if (handle && handle.stop) handle.stop(); });
+  heldNotes.clear();
+  setPlayButtonHeld(false);
+}
+
+// Re-trigger interval / crossfade length for the sustained-strings pad. The
+// FluidR3 string sample is only a few seconds long, so soundfont-player's
+// `loop: true` just restarts the raw buffer (and its attack transient) every
+// cycle — audible as a "re-pluck" every ~5s. Instead we re-trigger the
+// sample ourselves on a timer, crossfading each new copy in (through its own
+// gain node) while the previous copy fades out, so the seam is masked.
+const RETRIGGER_SECONDS = 2.4;
+const CROSSFADE_SECONDS = 0.9;
+
+// Starts (and keeps re-triggering) a single sustained note. `voicesRef` is a
+// shared {count} object so the gain can rebalance as notes are added/removed
+// from the held chord. Returns a handle with .stop().
+function startSustainedNote(midi, voicesRef) {
+  const opt = SOUND_OPTIONS[soundChoice];
+  const player = sfPlayers[opt.instrument];
+
+  if (!player) {
+    // Synth fallback: a continuously-held oscillator loops with no seam, so
+    // the existing gain-hold envelope is fine as-is.
+    return playSynthNote(midi, 300, audioCtx.currentTime, voicesRef.count, true);
+  }
+
+  let stopped = false;
+  let timer = null;
+  let currentGainNode = null;
+  let currentNode = null;
+
+  function trigger() {
+    if (stopped) return;
+    const t0 = audioCtx.currentTime;
+    const peak = volume * (SAMPLE_PEAK_BASE / Math.sqrt(Math.max(voicesRef.count, 1)));
+
+    const gainNode = audioCtx.createGain();
+    gainNode.connect(masterBus);
+    gainNode.gain.setValueAtTime(0, t0);
+    gainNode.gain.linearRampToValueAtTime(peak, t0 + CROSSFADE_SECONDS);
+    gainNode.gain.setValueAtTime(peak, t0 + RETRIGGER_SECONDS);
+    gainNode.gain.linearRampToValueAtTime(0, t0 + RETRIGGER_SECONDS + CROSSFADE_SECONDS);
+
+    currentGainNode = gainNode;
+    currentNode = player.play(midiToNoteName(midi), t0, {
+      duration: RETRIGGER_SECONDS + CROSSFADE_SECONDS + 0.3,
+      gain: 1,
+      destination: gainNode,
+    });
+
+    timer = setTimeout(trigger, RETRIGGER_SECONDS * 1000);
+  }
+  trigger();
+
+  return {
+    stop() {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+      if (currentGainNode) {
+        const now = audioCtx.currentTime;
+        const g = currentGainNode;
+        const val = g.gain.value;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(val, now);
+        g.gain.linearRampToValueAtTime(0, now + 0.4);
+      }
+      if (currentNode && currentNode.stop) {
+        try { currentNode.stop(audioCtx.currentTime + 0.5); } catch (e) {}
+      }
+    }
+  };
+}
+
+// While a sustained-strings chord is held, add/remove notes to match the
+// current selection — fading new notes in and removed notes out — instead
+// of requiring Stop/Play to pick up key changes.
+function syncHeldChord() {
+  if (heldNotes.size === 0) return;
+  const notes = [...selected].map(idx => keys[idx].midi);
+  const noteSet = new Set(notes);
+
+  for (const [midi, handle] of [...heldNotes]) {
+    if (!noteSet.has(midi)) {
+      if (handle && handle.stop) handle.stop();
+      heldNotes.delete(midi);
+    }
+  }
+
+  if (heldNotes.size === 0) {
+    setPlayButtonHeld(false);
+    return;
+  }
+
+  heldVoices.count = notes.length;
+  notes.forEach(midi => {
+    if (!heldNotes.has(midi)) {
+      heldNotes.set(midi, startSustainedNote(midi, heldVoices));
+    }
+  });
+}
+
+// Play the current selection. For Piano/Wurlitzer, notes roll in low-to-high
+// with a short stagger rather than all at once. For sustained Strings,
+// "Play Chord" becomes a hold/stop toggle.
+function playChord() {
+  if (selected.size === 0) return;
+  ensureAudioCtx();
+
+  const opt = SOUND_OPTIONS[soundChoice];
+  if (opt.sustain) {
+    if (heldNotes.size > 0) {
+      stopHeldChord();
+      return;
+    }
+    const notes = [...selected].map(idx => keys[idx].midi);
+    heldVoices = { count: notes.length };
+    notes.forEach(midi => {
+      heldNotes.set(midi, startSustainedNote(midi, heldVoices));
+    });
+    setPlayButtonHeld(true);
+    return;
+  }
+
+  const t0 = audioCtx.currentTime;
+  const notes = [...selected].map(idx => keys[idx].midi);
+  notes.sort((a,b) => a - b);
+
+  const ROLL_MS = 0.045; // ~45ms between notes — a gentle roll, not a strum
+  notes.forEach((midi, i) => {
+    playNote(midi, 3.5, t0 + i * ROLL_MS, notes.length);
+  });
+}
+
+const soundSelect = document.getElementById('sound-select');
+soundSelect.value = soundChoice;
+
+function applySoundUI() {
+  soundToggle.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
+  soundToggle.classList.toggle('on', soundEnabled);
+  volumeRow.style.display = soundEnabled ? 'flex' : 'none';
+  soundSelect.style.display = soundEnabled ? 'block' : 'none';
+  sampleStatusEl.style.display = (soundEnabled && sampleStatusEl.textContent) ? 'block' : 'none';
+}
+applySoundUI();
+
+soundToggle.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('cc_sound_enabled', soundEnabled);
+  if (soundEnabled) {
+    ensureAudioCtx();
+    ensureSfInstrument(soundChoice);
+  } else if (heldNotes.size > 0) {
+    stopHeldChord();
+  }
+  applySoundUI();
+});
+
+soundSelect.addEventListener('change', () => {
+  if (heldNotes.size > 0) stopHeldChord();
+  soundChoice = soundSelect.value;
+  localStorage.setItem('cc_sound_choice', soundChoice);
+  sampleStatusEl.textContent = '';
+  if (soundEnabled) {
+    ensureAudioCtx();
+    ensureSfInstrument(soundChoice);
+  }
+  applySoundUI();
+});
+
+volumeInput.addEventListener('input', () => {
+  volume = parseFloat(volumeInput.value);
+  localStorage.setItem('cc_volume', volume);
+});
+
+document.getElementById('play-chord-btn').addEventListener('click', playChord);
+
+/* ════════════════════════════════════════════════════════════
+   MY CHORD COLLECTION (localStorage)
+   ════════════════════════════════════════════════════════════ */
+let collection = JSON.parse(localStorage.getItem('cc_collection') || '[]');
+
+function renderCollection() {
+  const list = document.getElementById('collection-list');
+  if (collection.length === 0) {
+    list.innerHTML = '<div class="collection-empty">No saved chords yet: build a chord and click "Save to Collection."</div>';
+    return;
+  }
+  list.innerHTML = '';
+  collection.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'collection-item';
+    row.innerHTML = `<span class="ci-name">${item.name}</span><button class="ci-del" title="Remove">✕</button>`;
+    row.querySelector('.ci-name').addEventListener('click', () => loadChord(item));
+    row.querySelector('.ci-del').addEventListener('click', () => {
+      collection.splice(i, 1);
+      localStorage.setItem('cc_collection', JSON.stringify(collection));
+      renderCollection();
+    });
+    list.appendChild(row);
+  });
+}
+
+function loadChord(item) {
+  if (heldNotes.size > 0) stopHeldChord();
+  selected.clear();
+  item.notes.forEach(({pc, octave}) => {
+    const idx = keys.findIndex(k => k.pc === pc && k.octave === octave);
+    if (idx >= 0) selected.add(idx);
+  });
+  // Older saved chords stored the bass note separately (bassPC) instead of
+  // as part of `notes` — select the matching bass-octave key for those.
+  if (item.bassPC !== null && item.bassPC !== undefined) {
+    const idx = keys.findIndex(k => k.pc === item.bassPC && k.isBass);
+    if (idx >= 0) selected.add(idx);
+  }
+  render();
+  update();
+}
+
+document.getElementById('save-chord-btn').addEventListener('click', () => {
+  const selectedKeys = [...selected].map(idx => keys[idx]);
+  const { bassPC } = getSelectionParts();
+  if (!lastResult || lastResult.type !== 'chord') return;
+  collection.push({
+    name: lastResult.name,
+    notes: selectedKeys.map(k => ({pc: k.pc, octave: k.octave})),
+    bassPC: bassPC,
+    savedAt: new Date().toISOString()
+  });
+  localStorage.setItem('cc_collection', JSON.stringify(collection));
+  renderCollection();
+});
+
+renderCollection();
+
+/* ════════════════════════════════════════════════════════════
+   MODE: Explore vs Quiz
+   ════════════════════════════════════════════════════════════ */
+let mode = 'explore';
+const quizPanel = document.getElementById('quiz-panel');
+const eduCardEl = document.getElementById('edu-card');
+const resultCardEl = document.querySelector('.result-card');
+
+document.getElementById('mode-seg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#mode-seg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  mode = btn.dataset.mode;
+
+  if (heldNotes.size > 0) stopHeldChord();
+
+  if (mode === 'quiz') {
+    quizPanel.style.display = 'block';
+    eduCardEl.style.display = 'none';
+    resultCardEl.style.display = 'none'; // don't give away the chord name while quizzing
+    selected.clear();
+    render();
+    update();
+    newQuizTarget();
+  } else {
+    quizPanel.style.display = 'none';
+    resultCardEl.style.display = '';
+    update();
+  }
+  layoutKeyboard();
+});
+
+/* ════════════════════════════════════════════════════════════
+   QUIZ MODE
+   ════════════════════════════════════════════════════════════ */
+function findCore(key) { return CORE_QUALITIES.find(c => c.key === key); }
+
+// Each entry = a core quality, optionally with one extra tension interval
+// (e.g. dom7 + interval 3 = Dominant 7♯9).
+const QUIZ_POOLS = {
+  beginner: [
+    { core: findCore('major') }, { core: findCore('minor') },
+    { core: findCore('sus2') }, { core: findCore('sus4') },
+  ],
+  intermediate: [
+    { core: findCore('maj7') }, { core: findCore('dom7') }, { core: findCore('min7') },
+    { core: findCore('maj6') }, { core: findCore('min6') },
+    { core: findCore('major'), tension: 2 }, // add9
+  ],
+  advanced: [
+    { core: findCore('m7b5') }, { core: findCore('dim7') }, { core: findCore('minMaj7') },
+    { core: findCore('dom7s5') }, { core: findCore('dom7b5') }, { core: findCore('dom7sus4') },
+    { core: findCore('dom7'), tension: 3 },     // Dominant 7♯9
+    { core: findCore('dom7s5'), tension: 3 },   // Dominant 7♯5(♯9) — the 7-3-6 "3" chord
+    { core: findCore('diminished') }, { core: findCore('augmented') },
+  ],
+};
+
+let quizDifficulty = 'beginner';
+let quizLevel = 1; // 1 = root position only, 2 = inversions also tested
+let quizTarget = null;
+
+document.getElementById('difficulty-seg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#difficulty-seg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  quizDifficulty = btn.dataset.diff;
+  newQuizTarget();
+});
+
+document.getElementById('level-seg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#level-seg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  quizLevel = parseInt(btn.dataset.level, 10);
+  newQuizTarget();
+});
+
+function quizExpectedPCs(target) {
+  const intervals = new Set(target.core.intervals);
+  if (target.tension !== undefined) intervals.add(target.tension);
+  return [...intervals].map(iv => (target.root + iv) % 12).sort((a,b)=>a-b);
+}
+
+// The pitch class that should be lowest/in the bass for the target inversion,
+// or null if any voicing of the right notes is acceptable (Level 1, or root position).
+function quizExpectedBassPC(target) {
+  if (!target.inversion) return null;
+  const tones = [...new Set(target.core.intervals)].sort((a,b)=>a-b);
+  const idx = target.inversion % tones.length;
+  return (target.root + tones[idx]) % 12;
+}
+
+function quizName(target) {
+  const tensionStr = target.tension !== undefined ? `(${TENSION_LABELS[target.tension]})` : '';
+  let name = `${NOTE_NAMES[target.root]} ${target.core.name}${tensionStr}`;
+  if (target.inversion) {
+    name += ` · ${INV_NAMES[target.inversion] || target.inversion + 'th Inversion'}`;
+  }
+  return name;
+}
+
+function newQuizTarget() {
+  const pool = QUIZ_POOLS[quizDifficulty];
+  const entry = pool[Math.floor(Math.random() * pool.length)];
+  const root = Math.floor(Math.random() * 12);
+
+  let inversion = 0;
+  // Only quiz inversions for plain core qualities (no added tension), and
+  // cap at the same Root/1st/2nd/3rd limit used elsewhere (3rd inversion
+  // only for 4+ note chords).
+  if (quizLevel === 2 && entry.tension === undefined) {
+    const tones = [...new Set(entry.core.intervals)];
+    const maxInv = Math.min(tones.length, 4);
+    inversion = Math.floor(Math.random() * maxInv);
+  }
+
+  quizTarget = { root, core: entry.core, tension: entry.tension, inversion };
+  document.getElementById('quiz-target').textContent = quizName(quizTarget);
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-feedback').className = 'quiz-feedback';
+  if (heldNotes.size > 0) stopHeldChord();
+  selected.clear();
+  document.querySelectorAll('.key').forEach(el => el.classList.remove('reveal'));
+  render();
+  update();
+}
+
+document.getElementById('quiz-check').addEventListener('click', () => {
+  if (!quizTarget) return;
+  const { chordKeys } = getSelectionParts();
+  const uniquePCs = [...new Set(chordKeys.map(k => k.pc))].sort((a,b)=>a-b);
+  const expected = quizExpectedPCs(quizTarget);
+  const fb = document.getElementById('quiz-feedback');
+
+  if (!setsEqual(uniquePCs, expected)) {
+    fb.textContent = '❌ Not quite: try again, or click "Reveal Answer."';
+    fb.className = 'quiz-feedback wrong';
+    return;
+  }
+
+  const expectedBassPC = quizExpectedBassPC(quizTarget);
+  if (expectedBassPC !== null) {
+    const lowest = chordKeys.reduce((min, k) => (!min || k.midi < min.midi) ? k : min, null);
+    if (!lowest || lowest.pc !== expectedBassPC) {
+      fb.textContent = `🎵 Right notes, wrong position: try the ${INV_NAMES[quizTarget.inversion]}.`;
+      fb.className = 'quiz-feedback wrong';
+      return;
+    }
+  }
+
+  fb.textContent = '✅ Correct! Click "Next" for another.';
+  fb.className = 'quiz-feedback correct';
+});
+
+document.getElementById('quiz-play').addEventListener('click', () => {
+  playChord();
+});
+
+document.getElementById('quiz-reveal').addEventListener('click', () => {
+  if (!quizTarget) return;
+  const expected = quizExpectedPCs(quizTarget);
+  document.querySelectorAll('.key').forEach(el => el.classList.remove('reveal'));
+
+  const expectedBassPC = quizExpectedBassPC(quizTarget);
+  let ordered = expected;
+  if (expectedBassPC !== null) {
+    const startIdx = expected.indexOf(expectedBassPC);
+    ordered = expected.slice(startIdx).concat(expected.slice(0, startIdx));
+  }
+
+  let octave = 4, prevPC = -1;
+  ordered.forEach(pc => {
+    if (pc <= prevPC) octave++;
+    prevPC = pc;
+    let idx = keys.findIndex(k => k.pc === pc && k.octave === octave);
+    if (idx < 0) idx = keys.findIndex(k => k.pc === pc);
+    if (idx >= 0) document.querySelector(`.key[data-idx="${idx}"]`).classList.add('reveal');
+  });
+});
+
+document.getElementById('quiz-next').addEventListener('click', newQuizTarget);
+
+/* ════════════════════════════════════════════════════════════
+   URL PARAMETERS — deep links from the Circle of Fifths (and
+   anywhere Ben wants to send a student a preloaded chord).
+   ?root=<0-11>&quality=<core key>&key=<0-11>
+   e.g. chord-compass.html?root=9&quality=min7&key=0  ->  Am7 in C
+   ════════════════════════════════════════════════════════════ */
+(function applyUrlParams() {
+  const params = new URLSearchParams(location.search);
+
+  const keyParam = parseInt(params.get('key'), 10);
+  if (!isNaN(keyParam) && keyParam >= 0 && keyParam <= 11) {
+    currentKeyPC = keyParam;
+    keySelect.value = keyParam;
+    localStorage.setItem('cc_key', keyParam);
+    syncCircleLinks();
+  }
+
+  const rootParam = parseInt(params.get('root'), 10);
+  const qualityParam = params.get('quality');
+  if (!isNaN(rootParam) && rootParam >= 0 && rootParam <= 11 && qualityParam) {
+    const core = CORE_QUALITIES.find(c => c.key === qualityParam);
+    if (core) {
+      selected.clear();
+      let octave = 4, prevPC = -1;
+      core.intervals.forEach(iv => {
+        const pc = (rootParam + iv) % 12;
+        if (pc <= prevPC) octave++;
+        prevPC = pc;
+        const idx = keys.findIndex(k => k.pc === pc && k.octave === octave);
+        if (idx >= 0) selected.add(idx);
+      });
+      render();
+    }
+  }
+})();
+
+update();
+layoutKeyboard();
+</script>
+</body>
+</html>

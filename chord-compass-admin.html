@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chord Compass Admin · Thomas Music Studio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+  :root {
+    --teal:        #2A7F7B;
+    --teal-bright: #4FC9C2;
+    --teal-light:  #DCEBE9;
+    --teal-dark:   #1d5a57;
+    --marigold:    #F4A93C;
+    --clay:        #C75D4A;
+    --ivory:       #FBF6EC;
+    --sand:        #F2E4CA;
+    --charcoal:    #2B2A28;
+    --muted:       #8a8884;
+    --border:      rgba(43,42,40,0.12);
+  }
+
+  * { box-sizing: border-box; margin:0; padding:0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ivory);
+    color: var(--charcoal);
+    min-height: 100vh;
+    padding: 24px 16px 100px;
+  }
+
+  header { text-align: center; margin-bottom: 18px; }
+  header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    letter-spacing: -0.3px;
+  }
+  header p {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .admin-layout {
+    display: flex;
+    gap: 22px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .panel {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .library-panel { flex: 1 1 540px; min-width: 320px; }
+  .test-panel { flex: 1 1 380px; min-width: 320px; position: sticky; top: 18px; }
+
+  h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    margin: 18px 0 10px;
+  }
+  h2:first-child { margin-top: 0; }
+
+  /* ── Tension flavor list ──────────────────────────────────── */
+  .tension-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .tension-row .t-label {
+    width: 48px; font-weight: 700; color: var(--teal-dark);
+    font-size: 13px; flex-shrink: 0; text-align: center;
+  }
+  .tension-row input {
+    flex: 1; padding: 6px 10px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 12.5px;
+  }
+
+  /* ── Quality cards ─────────────────────────────────────────── */
+  .quality-card {
+    border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .quality-card .qc-head {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .quality-card .qc-head input.name-input {
+    font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 14px;
+    color: var(--charcoal); border: 1.5px solid transparent; border-radius: 6px;
+    padding: 4px 6px; flex: 1; min-width: 120px;
+  }
+  .quality-card .qc-head input.name-input:hover,
+  .quality-card .qc-head input.name-input:focus { border-color: var(--border); outline: none; }
+  .quality-card .qc-head .key-tag {
+    font-size: 10.5px; color: var(--muted); background: var(--sand);
+    border-radius: 6px; padding: 3px 8px; font-family: monospace;
+  }
+  .quality-card .qc-head .intervals-input {
+    width: 110px; font-size: 11px; font-family: monospace;
+    border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 6px;
+  }
+  .quality-card .qc-del {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 14px; padding: 2px 6px;
+  }
+  .quality-card .qc-del:hover { color: var(--clay); }
+
+  .field-row { margin-bottom: 6px; }
+  .field-row label {
+    display: block; font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--muted); margin-bottom: 2px; font-weight: 700;
+  }
+  .field-row textarea, .field-row input[type=text] {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-family: 'DM Sans', sans-serif; font-size: 12.5px;
+    resize: vertical; min-height: 36px;
+  }
+  .field-row.plain-row input { font-weight: 600; }
+
+  #add-quality-btn {
+    width: 100%; border: 1.5px dashed var(--border); background: var(--ivory);
+    border-radius: 10px; padding: 10px; font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 12.5px; color: var(--teal-dark); cursor: pointer;
+  }
+  #add-quality-btn:hover { border-color: var(--teal); }
+
+  /* ── Live test panel ───────────────────────────────────────── */
+  .keyboard-wrap { overflow-x: auto; padding-bottom: 6px; }
+  .keyboard {
+    position: relative; height: 130px; display: flex; margin: 0 auto 10px;
+    width: fit-content;
+  }
+  .key { cursor: pointer; user-select: none; transition: background 0.08s; }
+  .white-key {
+    width: 38px; height: 130px; background: #fff; border: 1px solid var(--charcoal);
+    border-radius: 0 0 6px 6px; flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .white-key .label {
+    position: absolute; bottom: 6px; left: 0; right: 0; text-align: center;
+    font-size: 10.5px; color: var(--muted); font-weight: 600; pointer-events: none;
+  }
+  .white-key.selected { background: var(--teal); border-color: var(--teal-dark); }
+  .white-key.selected .label { color: #fff; }
+  .black-key {
+    width: 24px; height: 80px; background: var(--charcoal); border-radius: 0 0 4px 4px;
+    position: absolute; top: 0; z-index: 2;
+  }
+  .black-key.selected { background: var(--teal-bright); }
+  .black-key .label {
+    position: absolute; bottom: 5px; left: 0; right: 0; text-align: center;
+    font-size: 9px; color: rgba(255,255,255,0.75); pointer-events: none;
+  }
+  .black-key.selected .label { color: var(--charcoal); font-weight: 700; }
+
+  .bass-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 12.5px; }
+  .bass-row select {
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 5px 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 12.5px;
+  }
+
+  .result-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; text-align: center; margin-bottom: 10px;
+  }
+  .result-card .chord-name {
+    font-size: 22px; font-weight: 700; color: var(--teal-dark);
+    min-height: 28px;
+  }
+  .result-card .chord-detail { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .result-card .chord-poly { font-size: 11.5px; color: var(--clay); margin-top: 3px; font-weight: 600; }
+  .result-card .chord-alt { font-size: 11px; color: var(--muted); margin-top: 2px; font-style: italic; }
+
+  .edu-card {
+    background: var(--teal-light); border-radius: 12px; padding: 12px 16px;
+    font-size: 12.5px; line-height: 1.6; margin-bottom: 10px;
+  }
+  .edu-card .edu-row { margin-bottom: 5px; }
+  .edu-card .edu-label {
+    font-weight: 700; color: var(--teal-dark); display: block; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 1px;
+  }
+
+  .test-actions { display: flex; gap: 8px; }
+  .test-actions button {
+    flex: 1; border: none; border-radius: 24px; padding: 9px 16px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  #play-btn { background: var(--clay); color: #fff; }
+  #clear-btn { background: var(--ivory); border: 1.5px solid var(--border); color: var(--charcoal); }
+
+  /* ── Save bar ──────────────────────────────────────────────── */
+  .save-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1.5px solid var(--border);
+    padding: 12px 20px; display: flex; align-items: center; justify-content: center;
+    gap: 14px; flex-wrap: wrap;
+  }
+  #save-btn {
+    background: var(--teal); color: #fff; border: none; border-radius: 24px;
+    padding: 11px 26px; font-family: 'DM Sans', sans-serif; font-weight: 700;
+    font-size: 13px; cursor: pointer;
+  }
+  #save-btn:hover { background: var(--teal-dark); }
+  #save-status { font-size: 12.5px; color: var(--muted); max-width: 640px; }
+  #save-status.error { color: var(--clay); font-weight: 600; }
+  #save-status.ok { color: var(--teal-dark); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .test-panel { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛠️ Chord Compass Admin</h1>
+  <p>Thomas Music Studio · shape chord descriptions &amp; test live</p>
+</header>
+
+<div class="admin-layout">
+  <section class="panel library-panel">
+    <h2>Tension Flavors</h2>
+    <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">
+      Felt-experience text appended to the education card when a chord includes this tension.
+    </p>
+    <div id="tension-list"></div>
+
+    <h2>Chord Qualities</h2>
+    <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">
+      Edit the dual-language description for each chord quality. Changes apply live to the test
+      panel on the right immediately. Click "Save chord-engine.js" below to write them to disk.
+    </p>
+    <div id="quality-list"></div>
+    <button id="add-quality-btn">+ Add Chord Quality</button>
+  </section>
+
+  <section class="panel test-panel">
+    <h2>Live Test</h2>
+    <div class="keyboard-wrap">
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+    <div class="bass-row">
+      <span>Bass note:</span>
+      <select id="bass-select"></select>
+    </div>
+    <div class="result-card">
+      <div class="chord-name" id="chord-name">No chord yet</div>
+      <div class="chord-detail" id="chord-detail">Click 2+ keys</div>
+      <div class="chord-poly" id="chord-poly"></div>
+      <div class="chord-alt" id="chord-alt"></div>
+    </div>
+    <div class="edu-card" id="edu-card" style="display:none;">
+      <div class="edu-row"><span class="edu-label">Plain Name</span><span id="edu-plain"></span></div>
+      <div class="edu-row"><span class="edu-label">Theory</span><span id="edu-theory"></span></div>
+      <div class="edu-row"><span class="edu-label">Function</span><span id="edu-function"></span></div>
+      <div class="edu-row"><span class="edu-label">Why It Matters</span><span id="edu-why"></span></div>
+    </div>
+    <div class="test-actions">
+      <button id="play-btn">▶ Play Chord</button>
+      <button id="clear-btn">Clear</button>
+    </div>
+  </section>
+</div>
+
+<div class="save-bar">
+  <button id="save-btn">💾 Save chord-engine.js</button>
+  <span id="save-status">Edits apply live but aren't written to disk until you save. Every save is verified against the engine test battery first.</span>
+</div>
+
+<!-- chord-engine.js provides NOTE_NAMES, CORE_QUALITIES, detectChord,
+     engineExports(), ENGINE_MANIFEST, etc. This admin tool edits the live
+     objects in place, then REBUILDS chord-engine.js from the live engine on
+     save (no frozen template copy — engine code changes can never be
+     silently reverted by an admin save). engine-tests.js provides the
+     round-trip verification battery run before every save. -->
+<script src="chord-engine.js"></script>
+<script src="tests/chord-engine.tests.js"></script>
+<script src="engine-tests.js"></script>
+<script>
+const ENGINE = engineExports();
+
+// ── Tension flavor editor ──────────────────────────────────────
+const ALL_TENSION_LABELS = [...new Set(Object.values(TENSION_LABELS))];
+const tensionList = document.getElementById('tension-list');
+ALL_TENSION_LABELS.forEach(label => {
+  const row = document.createElement('div');
+  row.className = 'tension-row';
+  const lbl = document.createElement('div');
+  lbl.className = 't-label';
+  lbl.textContent = label;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.placeholder = '(no flavor text: tension still recognized, just not described)';
+  input.value = TENSION_FLAVORS[label] || '';
+  input.addEventListener('input', () => {
+    if (input.value.trim()) {
+      TENSION_FLAVORS[label] = input.value;
+    } else {
+      delete TENSION_FLAVORS[label];
+    }
+    update();
+  });
+  row.appendChild(lbl);
+  row.appendChild(input);
+  tensionList.appendChild(row);
+});
+
+// ── Chord quality editor ───────────────────────────────────────
+const qualityList = document.getElementById('quality-list');
+
+function renderQualities() {
+  qualityList.innerHTML = '';
+  CORE_QUALITIES.forEach((core, idx) => {
+    const card = document.createElement('div');
+    card.className = 'quality-card';
+
+    const head = document.createElement('div');
+    head.className = 'qc-head';
+
+    const keyTag = document.createElement('span');
+    keyTag.className = 'key-tag';
+    keyTag.textContent = core.key;
+    head.appendChild(keyTag);
+
+    const nameInput = document.createElement('input');
+    nameInput.className = 'name-input';
+    nameInput.type = 'text';
+    nameInput.value = core.name;
+    nameInput.addEventListener('input', () => { core.name = nameInput.value; update(); });
+    head.appendChild(nameInput);
+
+    const intervalsInput = document.createElement('input');
+    intervalsInput.className = 'intervals-input';
+    intervalsInput.type = 'text';
+    intervalsInput.title = 'Intervals from root, comma-separated (0 = root)';
+    intervalsInput.value = core.intervals.join(',');
+    intervalsInput.addEventListener('change', () => {
+      const parsed = intervalsInput.value.split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n) && n >= 0 && n <= 11);
+      if (parsed.length >= 3 && !parsed.includes(0)) parsed.unshift(0);
+      if (parsed.length >= 3) {
+        core.intervals = [...new Set(parsed)].sort((a,b) => a - b);
+      }
+      intervalsInput.value = core.intervals.join(',');
+      update();
+    });
+    head.appendChild(intervalsInput);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'qc-del';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Remove this chord quality';
+    delBtn.addEventListener('click', () => {
+      if (!confirm(`Remove "${core.name}"? This can't be undone until you reload.`)) return;
+      CORE_QUALITIES.splice(idx, 1);
+      renderQualities();
+      update();
+    });
+    head.appendChild(delBtn);
+
+    card.appendChild(head);
+
+    card.appendChild(makeField('Plain-Language Name', core.plain, v => { core.plain = v; }, 'plain-row', false));
+    card.appendChild(makeField('Theory Description', core.theory, v => { core.theory = v; }, '', true));
+    card.appendChild(makeField('Musical Function', core.function, v => { core.function = v; }, '', true));
+    card.appendChild(makeField('Why This Matters', core.why, v => { core.why = v; }, '', true));
+
+    qualityList.appendChild(card);
+  });
+}
+
+function makeField(labelText, value, onChange, extraClass, multiline) {
+  const wrap = document.createElement('div');
+  wrap.className = 'field-row ' + (extraClass || '');
+  const label = document.createElement('label');
+  label.textContent = labelText;
+  wrap.appendChild(label);
+  const input = document.createElement(multiline ? 'textarea' : 'input');
+  if (!multiline) input.type = 'text';
+  input.value = value || '';
+  input.addEventListener('input', () => { onChange(input.value); update(); });
+  wrap.appendChild(input);
+  return wrap;
+}
+
+document.getElementById('add-quality-btn').addEventListener('click', () => {
+  let n = 1;
+  while (CORE_QUALITIES.some(c => c.key === 'custom' + n)) n++;
+  CORE_QUALITIES.push({
+    key: 'custom' + n,
+    name: 'New Quality',
+    intervals: [0, 4, 7],
+    plain: '',
+    theory: '',
+    function: '',
+    why: ''
+  });
+  renderQualities();
+  update();
+});
+
+renderQualities();
+
+// ── Live test keyboard (one octave, C–B) ───────────────────────
+const keyboard = document.getElementById('keyboard');
+const WK = 38, BK = 24;
+const selected = new Set(); // pitch classes
+let whiteCount = 0;
+
+for (let pc = 0; pc <= 11; pc++) {
+  if (!WHITE_PCS.includes(pc) && !BLACK_PCS.includes(pc)) continue;
+  const isBlack = BLACK_PCS.includes(pc);
+  const el = document.createElement('div');
+  el.className = 'key ' + (isBlack ? 'black-key' : 'white-key');
+  el.dataset.pc = pc;
+
+  const label = document.createElement('div');
+  label.className = 'label';
+  label.textContent = NOTE_NAMES[pc];
+  el.appendChild(label);
+
+  if (isBlack) {
+    el.style.left = (whiteCount * WK - BK / 2) + 'px';
+    el.style.width = BK + 'px';
+  } else {
+    whiteCount++;
+  }
+
+  el.addEventListener('click', () => {
+    if (selected.has(pc)) selected.delete(pc); else selected.add(pc);
+    el.classList.toggle('selected');
+    update();
+  });
+  keyboard.appendChild(el);
+}
+keyboard.style.width = (whiteCount * WK) + 'px';
+
+// ── Bass select ──────────────────────────────────────────────
+const bassSelect = document.getElementById('bass-select');
+const noneOpt = document.createElement('option');
+noneOpt.value = '';
+noneOpt.textContent = '(none)';
+bassSelect.appendChild(noneOpt);
+for (let pc = 0; pc <= 11; pc++) {
+  const opt = document.createElement('option');
+  opt.value = pc;
+  opt.textContent = NOTE_NAMES[pc];
+  bassSelect.appendChild(opt);
+}
+bassSelect.addEventListener('change', update);
+
+document.getElementById('clear-btn').addEventListener('click', () => {
+  selected.clear();
+  keyboard.querySelectorAll('.key.selected').forEach(el => el.classList.remove('selected'));
+  bassSelect.value = '';
+  update();
+});
+
+// ── Live result + education preview ─────────────────────────────
+const chordNameEl = document.getElementById('chord-name');
+const chordDetailEl = document.getElementById('chord-detail');
+const chordPolyEl = document.getElementById('chord-poly');
+const chordAltEl = document.getElementById('chord-alt');
+const eduCard = document.getElementById('edu-card');
+const eduPlain = document.getElementById('edu-plain');
+const eduTheory = document.getElementById('edu-theory');
+const eduFunction = document.getElementById('edu-function');
+const eduWhy = document.getElementById('edu-why');
+
+function update() {
+  const uniquePCs = [...selected].sort((a, b) => a - b);
+  const bassVal = bassSelect.value;
+  const bassPC = bassVal === '' ? null : parseInt(bassVal, 10);
+  const lowestPC = uniquePCs.length ? uniquePCs[0] : -1;
+
+  const result = detectChord(uniquePCs, lowestPC, bassPC);
+  chordNameEl.textContent = result.name;
+  chordDetailEl.textContent = result.detail || '';
+  chordPolyEl.textContent = result.poly || '';
+  chordAltEl.textContent = (result.alternates && result.alternates.length)
+    ? `Could also be read as: ${result.alternates.join(' or ')}`
+    : '';
+
+  if (result.type === 'chord' && result.education) {
+    eduCard.style.display = '';
+    eduPlain.textContent = result.education.plain;
+    eduTheory.textContent = result.education.theory;
+    eduFunction.textContent = result.education.function;
+    eduWhy.textContent = result.education.why;
+  } else {
+    eduCard.style.display = 'none';
+  }
+}
+update();
+
+// ── Sound (simple synth, no sample library needed for admin) ──
+let audioCtx = null;
+let masterBus = null;
+function ensureAudioCtx() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterBus = audioCtx.createDynamicsCompressor();
+  masterBus.threshold.value = -22;
+  masterBus.knee.value = 18;
+  masterBus.ratio.value = 4;
+  masterBus.attack.value = 0.003;
+  masterBus.release.value = 0.25;
+  masterBus.connect(audioCtx.destination);
+}
+function noteFreq(midi) { return 440 * Math.pow(2, (midi - 57) / 12); }
+function playNote(midi, t0, voices) {
+  const freq = noteFreq(midi);
+  const peak = 0.5 * (0.9 / Math.sqrt(Math.max(voices, 1)));
+  const env = audioCtx.createGain();
+  env.connect(masterBus);
+  env.gain.setValueAtTime(0, t0);
+  env.gain.linearRampToValueAtTime(peak, t0 + 0.01);
+  env.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.4);
+  [[1, 1.0], [2, 0.45], [3, 0.18], [4, 0.08]].forEach(([mult, g]) => {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq * mult;
+    const partialGain = audioCtx.createGain();
+    partialGain.gain.value = g;
+    osc.connect(partialGain);
+    partialGain.connect(env);
+    osc.start(t0);
+    osc.stop(t0 + 1.5);
+  });
+}
+
+document.getElementById('play-btn').addEventListener('click', () => {
+  if (selected.size === 0) return;
+  ensureAudioCtx();
+  const t0 = audioCtx.currentTime;
+  const notes = [...selected].map(pc => 4 * 12 + pc); // octave 4
+  const bassVal = bassSelect.value;
+  if (bassVal !== '') notes.push(2 * 12 + parseInt(bassVal, 10));
+  notes.sort((a, b) => a - b);
+  const ROLL_MS = 0.045;
+  notes.forEach((midi, i) => playNote(midi, t0 + i * ROLL_MS, notes.length));
+});
+
+/* ════════════════════════════════════════════════════════════
+   SAVE chord-engine.js — rebuilt from the LIVE engine.
+
+   There is no frozen ENGINE_TEMPLATE copy anymore (that was the old #1
+   failure mode: engine edits not mirrored into the template got silently
+   reverted on the next admin save). Instead the file is reassembled from
+   ENGINE_MANIFEST: function declarations serialize via .toString() (so any
+   engine code change is picked up automatically), plain data via JSON, and
+   the two editable blocks via the pretty serializers below. Before writing,
+   the rebuilt source is executed in a sandbox and must pass the full
+   engine test battery (engine-tests.js) plus an export-shape check.
+   ════════════════════════════════════════════════════════════ */
+function serializeTensionFlavors() {
+  const lines = ALL_TENSION_LABELS
+    .filter(label => TENSION_FLAVORS[label])
+    .map(label => `  ${JSON.stringify(label)}: ${JSON.stringify(TENSION_FLAVORS[label])}`);
+  return `const TENSION_FLAVORS = {\n${lines.join(',\n')}\n};`;
+}
+
+function serializeCoreQualities() {
+  const entries = CORE_QUALITIES.map(c => (
+    `  { key:${JSON.stringify(c.key)}, name:${JSON.stringify(c.name)}, intervals:[${c.intervals.join(',')}],\n` +
+    `    plain:${JSON.stringify(c.plain)},\n` +
+    `    theory:${JSON.stringify(c.theory)},\n` +
+    `    function:${JSON.stringify(c.function)},\n` +
+    `    why:${JSON.stringify(c.why)} }`
+  ));
+  return `const CORE_QUALITIES = [\n${entries.join(',\n\n')}\n];`;
+}
+
+function serializeData(name, value) {
+  if (Array.isArray(value)) {
+    return `const ${name} = ${JSON.stringify(value)};`;
+  }
+  // Objects get one key per line for readable diffs.
+  const lines = Object.entries(value).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`);
+  return `const ${name} = {\n${lines.join(',\n')}\n};`;
+}
+
+function buildEngineSource() {
+  const parts = [];
+  for (const entry of ENGINE_MANIFEST) {
+    if (entry.comment) parts.push(entry.comment);
+    if (entry.kind === 'raw') {
+      parts.push(entry.source);
+    } else if (entry.kind === 'function') {
+      parts.push(ENGINE[entry.name].toString());
+    } else if (entry.kind === 'manifest') {
+      parts.push(`const ENGINE_MANIFEST = ${JSON.stringify(ENGINE_MANIFEST, null, 2)};`);
+    } else if (entry.kind === 'editable' && entry.name === 'TENSION_FLAVORS') {
+      parts.push(serializeTensionFlavors());
+    } else if (entry.kind === 'editable' && entry.name === 'CORE_QUALITIES') {
+      parts.push(serializeCoreQualities());
+    } else if (entry.kind === 'data') {
+      parts.push(serializeData(entry.name, ENGINE[entry.name]));
+    }
+    parts.push('');
+  }
+  return parts.join('\n');
+}
+
+// Round-trip guard: execute the rebuilt source in a sandbox and verify it
+// exports the same symbols and passes the full engine test battery.
+function verifyEngineSource(source) {
+  let env;
+  try {
+    const factory = new Function('module', source + '\n;return engineExports();');
+    env = factory(undefined);
+  } catch (err) {
+    return { ok: false, message: `Rebuilt engine failed to parse/run: ${err.message}` };
+  }
+
+  const expectedKeys = Object.keys(ENGINE).sort().join(',');
+  const actualKeys = Object.keys(env).sort().join(',');
+  if (expectedKeys !== actualKeys) {
+    return { ok: false, message: `Rebuilt engine exports differ. Expected [${expectedKeys}], got [${actualKeys}]. A declaration is probably missing from ENGINE_MANIFEST.` };
+  }
+
+  const res = runEngineTests(env);
+  if (res.failed > 0) {
+    const first = res.failures[0];
+    return { ok: false, message: `Rebuilt engine failed ${res.failed}/${res.total} tests. First: ${first.label} (${first.problems[0]})` };
+  }
+  return { ok: true, message: `Round-trip verified: ${res.passed}/${res.total} engine tests passed.` };
+}
+
+const saveStatus = document.getElementById('save-status');
+function setStatus(text, cls) {
+  saveStatus.textContent = text;
+  saveStatus.className = cls || '';
+}
+
+document.getElementById('save-btn').addEventListener('click', async () => {
+  const source = buildEngineSource();
+
+  const check = verifyEngineSource(source);
+  if (!check.ok) {
+    setStatus(`⛔ Save blocked. ${check.message}`, 'error');
+    return;
+  }
+
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: 'chord-engine.js',
+        types: [{ description: 'JavaScript', accept: { 'text/javascript': ['.js'] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(source);
+      await writable.close();
+      setStatus(`✅ Saved chord-engine.js. ${check.message} Refresh the Lab pages and this tool to pick up changes.`, 'ok');
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        setStatus('Save cancelled.');
+        return;
+      }
+      // fall through to download fallback
+    }
+  }
+
+  // Fallback: trigger a download
+  const blob = new Blob([source], { type: 'text/javascript' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'chord-engine.js';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setStatus(`✅ Downloaded chord-engine.js. ${check.message} Replace the existing file with this download.`, 'ok');
+});
+</script>
+</body>
+</html>

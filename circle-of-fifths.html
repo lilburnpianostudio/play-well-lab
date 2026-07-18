@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle of Fifths · Thomas Music Studio</title>
+<meta name="description" content="An interactive Circle of Fifths: tap any key to see its signature, its relative minor, its neighbors, and its chord family. A free practice tool from Thomas Music Studio in Lilburn, GA.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+  :root {
+    --teal:        #2A7F7B;
+    --teal-bright: #4FC9C2;
+    --teal-light:  #DCEBE9;
+    --teal-dark:   #1d5a57;
+    --marigold:    #F4A93C;
+    --clay:        #C75D4A;
+    --ivory:       #FBF6EC;
+    --sand:        #F2E4CA;
+    --charcoal:    #2B2A28;
+    --muted:       #8a8884;
+    --border:      rgba(43,42,40,0.12);
+  }
+
+  * { box-sizing: border-box; margin:0; padding:0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ivory);
+    color: var(--charcoal);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 16px 40px;
+  }
+
+  .lab-nav {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .lab-nav .lab-name {
+    font-weight: 700;
+    color: var(--teal-dark);
+    text-decoration: none;
+    letter-spacing: 0.2px;
+  }
+  .lab-nav .lab-tabs { display: flex; gap: 4px; }
+  .lab-nav .lab-tabs a {
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 18px;
+    border: 1.5px solid transparent;
+  }
+  .lab-nav .lab-tabs a.active { color: #fff; background: var(--teal); }
+  .lab-nav .lab-tabs a:not(.active):hover { border-color: var(--border); color: var(--teal-dark); }
+
+  header { text-align: center; margin-bottom: 10px; }
+  header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    letter-spacing: -0.3px;
+  }
+  header p {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .circle-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .ring-wrap {
+    flex: 0 1 420px;
+    max-width: min(92vw, 480px);
+  }
+  .ring-wrap svg { width: 100%; height: auto; display: block; }
+
+  svg .seg {
+    cursor: pointer;
+    stroke: var(--ivory);
+    stroke-width: 2;
+    transition: fill 0.15s;
+  }
+  svg .seg.major { fill: #fff; }
+  svg .seg.minor { fill: var(--sand); }
+  svg .seg.major:hover { fill: var(--teal-light); }
+  svg .seg.minor:hover { fill: #eeddbd; }
+  svg .seg.selected { fill: var(--teal) !important; }
+  svg .seg.neighbor { fill: var(--teal-light) !important; }
+  svg .seg.relative { fill: var(--marigold) !important; }
+  svg .seg.tour { fill: var(--clay) !important; }
+  svg text {
+    font-family: 'DM Sans', sans-serif;
+    pointer-events: none;
+    fill: var(--charcoal);
+  }
+  svg .seg-label { font-size: 19px; font-weight: 700; }
+  svg .seg-label.minor-label { font-size: 13px; font-weight: 600; }
+  svg .seg.selected + text, svg text.on-selected { fill: #fff; }
+  svg .center-key { font-size: 26px; font-weight: 700; fill: var(--teal-dark); text-anchor: middle; }
+  svg .center-sig { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+
+  .info-panel {
+    flex: 1 1 320px;
+    max-width: 420px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 20px rgba(43,42,40,0.06);
+  }
+  .info-panel h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--teal-dark);
+  }
+  .info-panel .rel-line {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    margin-bottom: 10px;
+  }
+  .fact-row { margin-bottom: 10px; font-size: 13.5px; line-height: 1.6; }
+  .fact-row .fact-label {
+    display: block;
+    font-weight: 700;
+    color: var(--teal-dark);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 2px;
+  }
+
+  .chips { display: flex; flex-direction: column; gap: 6px; }
+  .chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--ivory);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    transition: border-color 0.12s, background 0.15s;
+  }
+  .chip.tour { background: var(--sand); border-color: var(--clay); }
+  .chip .chip-roman {
+    font-weight: 700;
+    color: var(--teal-dark);
+    width: 34px;
+    flex-shrink: 0;
+  }
+  .chip .chip-name { font-weight: 600; width: 84px; flex-shrink: 0; }
+  .chip .chip-feel { color: var(--muted); flex: 1; font-size: 11.5px; line-height: 1.45; }
+  .chip a {
+    flex-shrink: 0;
+    text-decoration: none;
+    color: #fff;
+    background: var(--teal);
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .chip a:hover { background: var(--teal-dark); }
+
+  .tour-row { margin-top: 14px; }
+  .tour-btn {
+    border: none;
+    background: var(--clay);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    padding: 9px 18px;
+    border-radius: 24px;
+    cursor: pointer;
+  }
+  .tour-btn:hover { background: #b14e3d; }
+  .tour-text {
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--charcoal);
+    background: var(--teal-light);
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-height: 20px;
+    display: none;
+  }
+  .tour-text.show { display: block; }
+  .tour-text strong { color: var(--teal-dark); }
+
+  .site-footer {
+    margin-top: 36px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 560px;
+  }
+  .site-footer .brand-line { font-weight: 600; color: var(--charcoal); }
+
+  /* ── Landscape phone mode: ring scales to viewport height, panel beside ── */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { padding: 6px 8px 10px; }
+    .lab-nav { margin-bottom: 4px; font-size: 11px; }
+    .lab-nav .lab-tabs a { padding: 3px 9px; }
+    header { display: none; }
+    .circle-layout { flex-wrap: nowrap; gap: 10px; }
+    .ring-wrap { flex: 0 0 auto; width: 78dvh; max-width: 44vw; }
+    .info-panel {
+      flex: 1 1 auto;
+      max-height: 84dvh;
+      overflow-y: auto;
+      padding: 10px 14px;
+    }
+    .info-panel h2 { font-size: 15px; }
+    .fact-row { margin-bottom: 6px; font-size: 11.5px; }
+    .chip { padding: 4px 8px; }
+    .chip .chip-feel { display: none; }
+    .site-footer { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="lab-nav">
+  <a class="lab-name" href="index.html">🎼 Play Well Lab</a>
+  <span class="lab-tabs">
+    <a href="chord-compass.html" id="compass-tab-link">🎹 Chord Compass</a>
+    <a class="active" href="circle-of-fifths.html">🌀 Circle of Fifths</a>
+  </span>
+</nav>
+
+<header>
+  <h1>🌀 Circle of Fifths</h1>
+  <p>Thomas Music Studio · tap any key to explore it</p>
+</header>
+
+<div class="circle-layout">
+  <div class="ring-wrap">
+    <svg id="ring" viewBox="0 0 400 400" role="img" aria-label="Interactive circle of fifths"></svg>
+  </div>
+
+  <div class="info-panel" id="info-panel">
+    <h2 id="key-title">C Major</h2>
+    <div class="rel-line" id="rel-line"></div>
+
+    <div class="fact-row">
+      <span class="fact-label">Key Signature</span>
+      <span id="key-sig"></span>
+    </div>
+
+    <div class="fact-row">
+      <span class="fact-label">Next-Door Neighbors</span>
+      <span id="neighbors"></span>
+    </div>
+
+    <div class="fact-row">
+      <span class="fact-label">The Chord Family</span>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="tour-row">
+      <button class="tour-btn" id="tour-btn">▶ Show the 7-3-6</button>
+      <div class="tour-text" id="tour-text"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="brand-line">Thomas Music Studio · play well together</div>
+  <div>The Circle of Fifths is part of the Play Well Lab, free practice tools for students and friends of the studio.</div>
+</footer>
+
+<script src="chord-engine.js"></script>
+<script>
+// NOTE_NAMES etc. come from chord-engine.js (shared with Chord Compass).
+
+// ── Circle data ───────────────────────────────────────────────
+// Majors in fifths order, clockwise from the top.
+const FIFTHS_ORDER = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5]; // C G D A E B F♯ D♭ A♭ E♭ B♭ F
+const relMinorPC = pc => (pc + 9) % 12;
+
+const SHARP_ORDER = ['F♯','C♯','G♯','D♯','A♯','E♯','B♯'];
+const FLAT_ORDER  = ['B♭','E♭','A♭','D♭','G♭','C♭','F♭'];
+// Sharps/flats count per major key pc (positive = sharps, negative = flats).
+const KEY_SIG = { 0:0, 7:1, 2:2, 9:3, 4:4, 11:5, 6:6, 1:-5, 8:-4, 3:-3, 10:-2, 5:-1 };
+
+function keySigText(pc) {
+  const n = KEY_SIG[pc];
+  if (n === 0) return 'No sharps or flats: all white keys.';
+  if (n > 0) return `${n} sharp${n > 1 ? 's' : ''}: ${SHARP_ORDER.slice(0, n).join(', ')}`;
+  return `${-n} flat${n < -1 ? 's' : ''}: ${FLAT_ORDER.slice(0, -n).join(', ')}`;
+}
+
+// Diatonic chord family: scale degree offsets, triad quality, and a
+// felt-experience label (content voice: what the chord DOES, before theory).
+const FAMILY = [
+  { roman:'I',    offset:0,  quality:'major',      feel:'Home: where the song rests.' },
+  { roman:'ii',   offset:2,  quality:'minor',      feel:'The setup: loves to lead somewhere (the 2 of a 251).' },
+  { roman:'iii',  offset:4,  quality:'minor',      feel:'The bridge: the 3 of the 7-3-6, halfway home.' },
+  { roman:'IV',   offset:5,  quality:'major',      feel:'The lift: one step from home, warm and open.' },
+  { roman:'V',    offset:7,  quality:'major',      feel:'The pull: everything leans back toward home from here.' },
+  { roman:'vi',   offset:9,  quality:'minor',      feel:'The reflective twin: your relative minor (the 6).' },
+  { roman:'vii°', offset:11, quality:'m7b5',       feel:'The leaning chord: restless, starts the 7-3-6 slide.' },
+];
+
+// ── Build the SVG ring ────────────────────────────────────────
+const svg = document.getElementById('ring');
+const CX = 200, CY = 200;
+const R_OUT = 196, R_MID = 141, R_IN = 96;
+const SEG_DEG = 30;
+
+function polar(r, deg) {
+  const rad = (deg - 90) * Math.PI / 180;
+  return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)];
+}
+function sectorPath(r1, r2, a0, a1) {
+  const [x0o, y0o] = polar(r2, a0), [x1o, y1o] = polar(r2, a1);
+  const [x1i, y1i] = polar(r1, a1), [x0i, y0i] = polar(r1, a0);
+  return `M ${x0o} ${y0o} A ${r2} ${r2} 0 0 1 ${x1o} ${y1o} L ${x1i} ${y1i} A ${r1} ${r1} 0 0 0 ${x0i} ${y0i} Z`;
+}
+
+const NS = 'http://www.w3.org/2000/svg';
+const segEls = { major: {}, minor: {} };
+
+FIFTHS_ORDER.forEach((pc, i) => {
+  const a0 = i * SEG_DEG - SEG_DEG / 2;
+  const a1 = a0 + SEG_DEG;
+  const mid = (a0 + a1) / 2;
+
+  // Outer segment: major key
+  const segM = document.createElementNS(NS, 'path');
+  segM.setAttribute('d', sectorPath(R_MID, R_OUT, a0, a1));
+  segM.setAttribute('class', 'seg major');
+  segM.addEventListener('click', () => selectKey(pc));
+  svg.appendChild(segM);
+  segEls.major[pc] = segM;
+
+  const [tx, ty] = polar((R_OUT + R_MID) / 2, mid);
+  const labelM = document.createElementNS(NS, 'text');
+  labelM.setAttribute('x', tx); labelM.setAttribute('y', ty + 6);
+  labelM.setAttribute('text-anchor', 'middle');
+  labelM.setAttribute('class', 'seg-label');
+  labelM.textContent = NOTE_NAMES[pc];
+  svg.appendChild(labelM);
+  segM._label = labelM;
+
+  // Inner segment: relative minor
+  const minPC = relMinorPC(pc);
+  const segN = document.createElementNS(NS, 'path');
+  segN.setAttribute('d', sectorPath(R_IN, R_MID - 2, a0, a1));
+  segN.setAttribute('class', 'seg minor');
+  segN.addEventListener('click', () => selectKey(pc)); // a minor selects its relative major's family
+  svg.appendChild(segN);
+  segEls.minor[pc] = segN;
+
+  const [nx, ny] = polar((R_MID - 2 + R_IN) / 2, mid);
+  const labelN = document.createElementNS(NS, 'text');
+  labelN.setAttribute('x', nx); labelN.setAttribute('y', ny + 4);
+  labelN.setAttribute('text-anchor', 'middle');
+  labelN.setAttribute('class', 'seg-label minor-label');
+  labelN.textContent = NOTE_NAMES[minPC] + 'm';
+  svg.appendChild(labelN);
+  segN._label = labelN;
+});
+
+// Center readout
+const centerKey = document.createElementNS(NS, 'text');
+centerKey.setAttribute('x', CX); centerKey.setAttribute('y', CY - 2);
+centerKey.setAttribute('class', 'center-key');
+svg.appendChild(centerKey);
+const centerSig = document.createElementNS(NS, 'text');
+centerSig.setAttribute('x', CX); centerSig.setAttribute('y', CY + 20);
+centerSig.setAttribute('class', 'center-sig');
+svg.appendChild(centerSig);
+
+// ── Selection / info panel ────────────────────────────────────
+let selectedPC = 0;
+let tourTimers = [];
+
+function clearTour() {
+  tourTimers.forEach(t => clearTimeout(t));
+  tourTimers = [];
+  document.querySelectorAll('.seg.tour').forEach(el => el.classList.remove('tour'));
+  document.querySelectorAll('.chip.tour').forEach(el => el.classList.remove('tour'));
+  const tt = document.getElementById('tour-text');
+  tt.classList.remove('show');
+  tt.innerHTML = '';
+}
+
+function selectKey(pc, updateHistory = true) {
+  clearTour();
+  selectedPC = pc;
+  const n = x => NOTE_NAMES[x];
+  const rel = relMinorPC(pc);
+  const domPC = (pc + 7) % 12;   // V, one step clockwise
+  const subPC = (pc + 5) % 12;   // IV, one step counter-clockwise
+
+  // Ring highlights
+  Object.entries(segEls.major).forEach(([k, el]) => {
+    const kpc = parseInt(k, 10);
+    el.classList.toggle('selected', kpc === pc);
+    el.classList.toggle('neighbor', kpc === domPC || kpc === subPC);
+    el._label.style.fill = (kpc === pc) ? '#fff' : '';
+  });
+  Object.entries(segEls.minor).forEach(([k, el]) => {
+    const kpc = parseInt(k, 10);
+    el.classList.toggle('relative', kpc === pc);
+    el._label.style.fill = '';
+  });
+
+  centerKey.textContent = `${n(pc)} Major`;
+  centerSig.textContent = keySigText(pc).replace(': all white keys.', '');
+
+  // Info panel
+  document.getElementById('key-title').textContent = `${n(pc)} Major`;
+  document.getElementById('rel-line').textContent =
+    `Shares every note with ${n(rel)} minor, its relative minor: two names for one family.`;
+  document.getElementById('key-sig').textContent = keySigText(pc);
+  document.getElementById('neighbors').innerHTML =
+    `<strong>V (the pull):</strong> ${n(domPC)} · <strong>IV (the lift):</strong> ${n(subPC)}. ` +
+    `Keys next to each other on the circle differ by just one accidental, so they feel like family.`;
+
+  // Chord family chips with "See it in Chord Compass" links
+  const chips = document.getElementById('chips');
+  chips.innerHTML = '';
+  FAMILY.forEach(f => {
+    const rootPC = (pc + f.offset) % 12;
+    const core = CORE_QUALITIES.find(c => c.key === f.quality);
+    const chordName = `${n(rootPC)} ${core ? core.name : f.quality}`;
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.dataset.roman = f.roman;
+    chip.innerHTML =
+      `<span class="chip-roman">${f.roman}</span>` +
+      `<span class="chip-name">${chordName}</span>` +
+      `<span class="chip-feel">${f.feel}</span>` +
+      `<a href="chord-compass.html?root=${rootPC}&quality=${f.quality}&key=${pc}">See it 🎹</a>`;
+    chips.appendChild(chip);
+  });
+
+  document.getElementById('compass-tab-link').href = `chord-compass.html?key=${pc}`;
+
+  if (updateHistory) {
+    const url = new URL(location);
+    url.searchParams.set('key', pc);
+    history.replaceState(null, '', url);
+  }
+}
+
+// ── The one-tap 7-3-6 tour ────────────────────────────────────
+document.getElementById('tour-btn').addEventListener('click', () => {
+  clearTour();
+  const n = x => NOTE_NAMES[x];
+  const pc = selectedPC;
+  const sevenPC = (pc + 11) % 12; // vii°
+  const threePC = (pc + 4) % 12;  // iii
+  const sixPC   = (pc + 9) % 12;  // vi
+  const tt = document.getElementById('tour-text');
+  tt.classList.add('show');
+
+  const steps = [
+    { pcHi: sevenPC, roman: 'vii°',
+      html: `<strong>Step 1, the 7:</strong> ${n(sevenPC)}m7♭5. Restless and leaning forward: it wants to fall.` },
+    { pcHi: threePC, roman: 'iii',
+      html: `<strong>Step 2, the 3:</strong> ${n(threePC)}. It falls a perfect 5th (one step counter-clockwise on the circle). In gospel playing this often becomes a spicy ${n(threePC)}7♯5♯9.` },
+    { pcHi: sixPC, roman: 'vi',
+      html: `<strong>Step 3, the 6:</strong> ${n(sixPC)} minor, the relative minor of ${n(pc)}. Landed. The secret: 7-3-6 is really a ii-V-i that never left the family.` },
+  ];
+
+  steps.forEach((step, i) => {
+    tourTimers.push(setTimeout(() => {
+      document.querySelectorAll('.seg.tour').forEach(el => el.classList.remove('tour'));
+      const seg = segEls.major[step.pcHi];
+      if (seg && !seg.classList.contains('selected')) seg.classList.add('tour');
+      const relSeg = segEls.minor[(step.pcHi + 3) % 12];
+      // highlight the matching family chip too
+      document.querySelectorAll('.chip').forEach(ch => ch.classList.toggle('tour', ch.dataset.roman === step.roman));
+      tt.innerHTML = steps.slice(0, i + 1).map(s => s.html).join('<br>');
+    }, i * 2200));
+  });
+  tourTimers.push(setTimeout(() => {
+    document.querySelectorAll('.seg.tour').forEach(el => el.classList.remove('tour'));
+    tt.innerHTML += `<br><a href="chord-compass.html?root=${sixPC}&quality=min7&key=${pc}" ` +
+      `style="color:var(--teal-dark);font-weight:700;">Play the landing chord in Chord Compass 🎹</a>`;
+  }, steps.length * 2200));
+});
+
+// ── URL parameter: preselected key (?key=0-11 or ?key=Eb) ─────
+(function init() {
+  const params = new URLSearchParams(location.search);
+  let pc = parseInt(params.get('key'), 10);
+  if (isNaN(pc)) {
+    const byName = params.get('key');
+    if (byName) {
+      const norm = byName.replace('b', '♭').replace('#', '♯');
+      pc = NOTE_NAMES.findIndex(nm => nm.toLowerCase() === norm.toLowerCase());
+    }
+  }
+  if (isNaN(pc) || pc === -1 || pc === null || pc < 0 || pc > 11) pc = 0;
+  selectKey(pc, false);
+})();
+</script>
+</body>
+</html>

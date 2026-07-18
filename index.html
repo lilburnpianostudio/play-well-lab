@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Well Lab · Thomas Music Studio</title>
+<meta name="description" content="Free interactive music tools from Thomas Music Studio in Lilburn, GA: Chord Compass names and explains any chord you build, and the Circle of Fifths shows how the 12 keys relate.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+  :root {
+    --teal:        #2A7F7B;
+    --teal-bright: #4FC9C2;
+    --teal-light:  #DCEBE9;
+    --teal-dark:   #1d5a57;
+    --marigold:    #F4A93C;
+    --clay:        #C75D4A;
+    --ivory:       #FBF6EC;
+    --sand:        #F2E4CA;
+    --charcoal:    #2B2A28;
+    --muted:       #8a8884;
+    --border:      rgba(43,42,40,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ivory);
+    color: var(--charcoal);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  header { text-align: center; margin-bottom: 30px; max-width: 560px; }
+  header .kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--clay);
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    letter-spacing: -0.5px;
+  }
+  header .tagline {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  .modules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    max-width: 760px;
+  }
+  .module-card {
+    flex: 1 1 300px;
+    max-width: 360px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 26px 22px;
+    text-decoration: none;
+    color: var(--charcoal);
+    box-shadow: 0 4px 20px rgba(43,42,40,0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .module-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(43,42,40,0.1);
+    border-color: var(--teal);
+  }
+  .module-card .mod-icon { font-size: 34px; }
+  .module-card h2 { font-size: 20px; font-weight: 700; color: var(--teal-dark); }
+  .module-card p { font-size: 13.5px; line-height: 1.65; color: var(--muted); flex: 1; }
+  .module-card .open-btn {
+    align-self: flex-start;
+    background: var(--clay);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 8px 20px;
+    border-radius: 24px;
+  }
+
+  .studio-note {
+    margin-top: 34px;
+    max-width: 560px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    background: var(--sand);
+    border-radius: 12px;
+    padding: 14px 20px;
+  }
+  .studio-note strong { color: var(--charcoal); }
+  .studio-note a { color: var(--teal); font-weight: 600; text-decoration: none; }
+
+  .site-footer {
+    margin-top: 34px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .site-footer .brand-line { font-weight: 600; color: var(--charcoal); }
+
+  @media (max-width: 500px) {
+    body { padding: 24px 14px; }
+    header h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Free practice tools</div>
+  <h1>🎼 Play Well Lab</h1>
+  <div class="tagline">
+    Interactive music tools from <strong>Thomas Music Studio</strong> · play well together.<br>
+    No sign-up, no cost: just open one and start exploring.
+  </div>
+</header>
+
+<div class="modules">
+  <a class="module-card" href="chord-compass.html">
+    <span class="mod-icon">🎹</span>
+    <h2>Chord Compass</h2>
+    <p>Build any chord on a 4-octave keyboard and Chord Compass names it, explains how it feels and works, suggests where it could go next, and quizzes you when you're ready. Try a bass note and watch the name change.</p>
+    <span class="open-btn">Open Chord Compass →</span>
+  </a>
+
+  <a class="module-card" href="circle-of-fifths.html">
+    <span class="mod-icon">🌀</span>
+    <h2>Circle of Fifths</h2>
+    <p>Tap any key to see its signature, its relative minor, its next-door neighbors, and its whole chord family in plain language. Includes a one-tap tour of the 7-3-6 progression.</p>
+    <span class="open-btn">Open the Circle →</span>
+  </a>
+</div>
+
+<div class="studio-note">
+  <strong>Want to go further than a web tool can take you?</strong><br>
+  Thomas Music Studio teaches piano in Lilburn, GA: by ear, by feel, and together.
+  <a href="https://www.lilburnpianolessons.com" target="_blank" rel="noopener">Visit the studio site</a> to find your path.
+</div>
+
+<footer class="site-footer">
+  <div class="brand-line">Thomas Music Studio · play well together</div>
+  <div>Piano sounds in Chord Compass: FluidR3 GM soundfont (MIT license) via soundfont-player.</div>
+</footer>
+
+</body>
+</html>
