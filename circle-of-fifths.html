@@ -525,5 +525,18 @@ document.getElementById('tour-btn').addEventListener('click', () => {
   selectKey(pc, false);
 })();
 </script>
+
+<!-- Journey streak chip (OPUS-33 P1): any Lab app counts toward the streak. -->
+<script src="journey.js"></script>
+<script src="journey-ui.js"></script>
+<script>
+JourneyUI.mount();
+setInterval(function () {
+  if (document.visibilityState === 'visible') {
+    Journey.recordMinutes(1);
+    JourneyUI.refresh();
+  }
+}, 60000);
+</script>
 </body>
 </html>

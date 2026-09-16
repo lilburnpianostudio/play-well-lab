@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Play Along · Play Well Lab</title>
+<style>
+  :root{
+    --teal:#2A7F7B; --teal-bright:#4FC9C2; --teal-light:#DCEBE9; --teal-dark:#1d5a57;
+    --marigold:#F4A93C; --clay:#C75D4A; --ivory:#FBF6EC; --sand:#F2E4CA;
+    --charcoal:#2B2A28; --muted:#8a8884; --border:rgba(43,42,40,0.12);
+    --tap:44px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow-x:hidden}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--ivory);color:var(--charcoal);
+    -webkit-text-size-adjust:100%;
+  }
+  header{background:var(--teal-dark);color:var(--ivory);padding:12px 18px;display:flex;
+         align-items:baseline;gap:12px;flex-wrap:wrap}
+  header h1{font-size:1.05rem;font-weight:600}
+  header .lab-tag{font-size:.7rem;opacity:.75;letter-spacing:1px;text-transform:uppercase}
+  header .key{margin-left:auto;font-size:.8rem;opacity:.85}
+  .wrap{max-width:960px;margin:0 auto;padding:14px}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+           clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid var(--teal-bright);outline-offset:2px}
+
+  /* ---- notices ------------------------------------------------------- */
+  .notice{border-radius:10px;padding:11px 13px;font-size:.88rem;margin-bottom:12px;
+          line-height:1.5}
+  .notice h2{font-size:.95rem;margin-bottom:4px}
+  .notice ul{margin:6px 0 0 18px}
+  .notice code{font-size:.82rem}
+  .notice-problem{background:var(--sand);border:1px solid var(--marigold)}
+  .notice-dev{background:var(--teal-light);border:1px dashed var(--teal)}
+
+  /* ---- now playing ---------------------------------------------------- */
+  .now{background:#fff;border:1px solid var(--border);border-radius:14px;
+       padding:14px 16px;box-shadow:0 1px 3px rgba(43,42,40,.05);margin-bottom:12px}
+  .now-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .now-chord{font-size:3.6rem;line-height:1;font-weight:700;color:var(--teal-dark);
+             min-width:2.4ch;font-variant-numeric:tabular-nums}
+  .now-chord.is-waiting{color:var(--muted)}
+  .now-meta{display:flex;flex-direction:column;gap:3px}
+  .now-label{font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .now-next{font-size:1rem;color:var(--muted)}
+  .now-next b{color:var(--charcoal)}
+  .beats{display:flex;gap:7px;margin-left:auto}
+  .beat{width:13px;height:13px;border-radius:50%;background:var(--teal-light);
+        border:1px solid var(--border)}
+  .beat.is-on{background:var(--teal)}
+  .beat.is-downbeat.is-on{background:var(--marigold);transform:scale(1.28)}
+  .progress{height:8px;border-radius:4px;background:var(--teal-light);margin-top:13px;
+            overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--teal);
+                 transition:width 90ms linear}
+
+  /* ---- the rail -------------------------------------------------------- */
+  .rail{list-style:none;display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;
+        padding-bottom:3px}
+  .rail li{
+    flex:1 1 0;min-width:76px;background:#fff;border:1px solid var(--border);
+    border-radius:12px;padding:11px 8px;text-align:center;
+    box-shadow:0 1px 3px rgba(43,42,40,.05);opacity:.55;
+  }
+  .rail li.is-past{opacity:.4}
+  .rail li.is-next{opacity:.8;border-color:var(--teal-light)}
+  .rail li.is-active{opacity:1;border-color:var(--teal);
+                     box-shadow:0 0 0 2px var(--teal-light)}
+  .rail .rail-name{font-size:1.5rem;font-weight:700;color:var(--teal-dark);line-height:1.1}
+  .rail .rail-bars{font-size:.68rem;color:var(--muted);margin-top:3px}
+
+  /* ---- keyboard -------------------------------------------------------- */
+  .keys-panel{background:#fff;border:1px solid var(--border);border-radius:14px;
+              padding:12px;box-shadow:0 1px 3px rgba(43,42,40,.05);margin-bottom:12px}
+  .keys-head{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+  .keys-head h2{font-size:.82rem;letter-spacing:1px;text-transform:uppercase;
+                color:var(--muted);font-weight:600}
+  #keyboard{width:100%;height:auto;display:block;touch-action:manipulation}
+  #keyboard .wk{fill:#fff;stroke:var(--charcoal);stroke-width:1.1}
+  #keyboard .bk{fill:var(--charcoal);stroke:var(--charcoal);stroke-width:1.1}
+  #keyboard .wk.is-palette{fill:var(--sand)}
+  #keyboard .bk.is-palette{fill:#7a6f57}
+  #keyboard .wk.is-anchor{fill:var(--teal-bright)}
+  #keyboard .bk.is-anchor{fill:var(--teal)}
+  #keyboard .wk.is-root{fill:var(--marigold)}
+  #keyboard .bk.is-root{fill:#c98520}
+  #keyboard text.kn{font-size:8px;font-family:'Segoe UI',system-ui,sans-serif;
+                    text-anchor:middle;pointer-events:none;fill:var(--charcoal)}
+  #keyboard text.kn.on-black{fill:var(--ivory)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--muted);
+          margin-top:9px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .swatch{width:13px;height:13px;border-radius:3px;border:1px solid var(--border)}
+  .swatch.root{background:var(--marigold)} .swatch.anchor{background:var(--teal-bright)}
+  .swatch.palette{background:var(--sand)}
+
+  /* ---- transport and choices ------------------------------------------ */
+  .panel{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;
+         box-shadow:0 1px 3px rgba(43,42,40,.05);margin-bottom:12px}
+  .panel h2{font-size:.82rem;letter-spacing:1px;text-transform:uppercase;
+            color:var(--muted);font-weight:600;margin-bottom:9px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{
+    min-height:var(--tap);min-width:var(--tap);padding:10px 17px;border-radius:22px;
+    border:1px solid var(--teal);background:transparent;color:var(--teal-dark);
+    font-weight:600;font-size:.92rem;
+  }
+  .btn[aria-pressed="true"],.btn.is-on{background:var(--teal);color:#fff}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;border-color:var(--muted);color:var(--muted)}
+  .btn-play{background:var(--teal-dark);color:#fff;border-color:var(--teal-dark);
+            min-width:118px;font-size:1rem}
+  .btn-play[disabled]{background:var(--muted);border-color:var(--muted);color:#fff}
+  .btn-quiet{border-color:var(--border);color:var(--muted);font-weight:500;
+             font-size:.82rem;padding:9px 13px}
+  .btn-quiet[aria-pressed="true"]{background:var(--charcoal);color:var(--ivory);
+                                  border-color:var(--charcoal)}
+  .audio-status{font-size:.78rem;color:var(--muted);min-height:1em}
+  .inv-text{font-size:.86rem;color:var(--muted);margin-top:9px;line-height:1.5;min-height:2.6em}
+
+  .mission{background:var(--sand);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .mission h2{font-size:.72rem;letter-spacing:1px;text-transform:uppercase;
+              color:var(--teal-dark);margin-bottom:5px}
+  .mission p{font-size:1.02rem;line-height:1.5}
+  .mission .parent{margin-top:11px;font-size:.83rem;color:#6a6459;border-top:1px solid
+                   rgba(43,42,40,.13);padding-top:9px;line-height:1.5}
+  .mission .fallback{margin-top:7px;font-size:.78rem;color:#6a6459;line-height:1.5}
+
+  footer{max-width:960px;margin:0 auto;padding:6px 14px 30px;font-size:.7rem;
+         color:var(--muted);line-height:1.5}
+
+  /* ---- responsive ------------------------------------------------------ */
+  @media (max-width:640px){
+    .wrap{padding:10px}
+    .now-chord{font-size:2.9rem}
+    .beats{margin-left:0;width:100%;justify-content:flex-start;margin-top:8px}
+    .rail li{min-width:64px;padding:9px 5px}
+    .rail .rail-name{font-size:1.2rem}
+    .btn-play{width:100%}
+  }
+  @media (min-width:900px) and (orientation:landscape){
+    .wrap{padding:12px 18px}
+    .now-chord{font-size:4.2rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .progress-fill{transition:none}
+    .beat.is-downbeat.is-on{transform:none}
+    *{animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<noscript>
+  <div style="padding:20px;font-family:system-ui,sans-serif">
+    <h1 style="font-size:1.1rem;margin-bottom:8px">This play-along needs JavaScript</h1>
+    <p>Turn it on and reload, or just play along with the audio file your teacher
+       sent and the chord chart from your lesson. Both work on their own.</p>
+  </div>
+</noscript>
+
+<header>
+  <div>
+    <div class="lab-tag">Play Well Lab</div>
+    <h1 id="title">Play Along</h1>
+  </div>
+  <div class="key" id="keyLine"></div>
+</header>
+
+<main class="wrap">
+
+  <div class="notice notice-problem" id="problem" hidden>
+    <h2 id="problemHead">This play-along could not be loaded</h2>
+    <div id="problemBody"></div>
+  </div>
+
+  <div class="notice notice-dev" id="devNotice" hidden>
+    <strong>Placeholder audio.</strong> These are sine tones and a click, for
+    building and testing the page. Not for a student.
+  </div>
+
+  <section class="now" aria-labelledby="nowLabel">
+    <div class="now-top">
+      <div class="now-chord is-waiting" id="nowChord" aria-hidden="true">&mdash;</div>
+      <div class="now-meta">
+        <span class="now-label" id="nowLabel">Playing now</span>
+        <span class="now-next" id="nowNext" aria-hidden="true"></span>
+      </div>
+      <div class="beats" id="beats" aria-hidden="true"></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill" id="chordFill"></div></div>
+  </section>
+
+  <ol class="rail" id="rail" aria-hidden="true"></ol>
+
+  <section class="keys-panel">
+    <div class="keys-head">
+      <h2>Where your hands go</h2>
+      <button class="btn btn-quiet" id="namesToggle" aria-pressed="false">Note names</button>
+      <button class="btn btn-quiet" id="numbersToggle" aria-pressed="false">Numbers</button>
+    </div>
+    <svg id="keyboard" role="img" viewBox="0 0 630 132" preserveAspectRatio="xMidYMid meet">
+      <title id="kbTitle">A two-octave keyboard showing which notes to play for the
+        chord that is sounding now</title>
+    </svg>
+    <div class="legend" aria-hidden="true">
+      <span><i class="swatch root"></i>left-hand root</span>
+      <span><i class="swatch anchor"></i>right-hand shape</span>
+      <span><i class="swatch palette"></i>notes you can explore</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <button class="btn btn-play" id="playBtn" disabled>Play</button>
+      <div class="row" id="tiers" role="group" aria-label="How fast"></div>
+      <span class="audio-status" id="audioStatus" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Try this</h2>
+    <div class="row" id="invitations" role="group" aria-label="What to play"></div>
+    <p class="inv-text" id="invText"></p>
+  </section>
+
+  <section class="mission">
+    <h2>Your mission</h2>
+    <p id="mission"></p>
+    <p class="parent">They are learning to stay in the groove and make music with
+      the chords, not just memorize notes.</p>
+    <p class="fallback">If this will not play, nothing is lost: play along with the
+      audio file on its own, or use the chord rail from your lesson. The music is
+      the point, not the page.</p>
+  </section>
+
+  <div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
+</main>
+
+<footer id="rights"></footer>
+
+<script src="play-along-engine.js"></script>
+<script>
+/* Play-Along player.  Part of Play Well Lab (Thomas Music Studio).
+
+   THE ONE RULE
+   ------------
+   The source of truth for time is audioElement.currentTime, read fresh every
+   animation frame and handed to PlayAlongEngine.positionAt. There is no
+   setInterval here, no beat counter, and no call to startClock. Every other Lab
+   tool makes its own sound and follows the shared clock; this one follows a file
+   Ben bounced, and a JS timer would drift away from it inside a minute. The
+   failure would look like the student's fault: the rail says F while the guitar
+   plays G.
+
+   This file owns DOM, CSS and the <audio> element. It owns no music theory and
+   no timing arithmetic. Chord names, note names, seconds per bar and the note
+   palette all arrive in the config, already correct and already spelled to match
+   the rest of the studio's tools. If you find yourself writing 60/bpm or a table
+   of chord names here, stop: it exists upstream.
+
+   Spec: bmad-output/play-along/tech-spec.md
+   Engine contract: ENGINES.md, "Play-along engine"
+*/
+(function () {
+  'use strict';
+
+  var DEFAULT_CONFIG_ID = 'play-along-demo';
+  var CONFIG_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
+  var STORE = { tier: 'pwl.playalong.tier', invitation: 'pwl.playalong.invitation',
+                names: 'pwl.playalong.names', numbers: 'pwl.playalong.numbers' };
+
+  var el = {};
+  ['title','keyLine','problem','problemHead','problemBody','devNotice','nowChord',
+   'nowNext','beats','chordFill','rail','keyboard','namesToggle','numbersToggle',
+   'playBtn','tiers','invitations','invText','mission','rights','live','audioStatus']
+    .forEach(function (id) { el[id] = document.getElementById(id); });
+
+  var config = null;
+  var tierId = null;
+  var invitation = 'start';
+  var showNames = false;
+  var showNumbers = false;
+  var audio = null;
+  var raf = null;
+  var loadingTimer = null;
+  var reducedMotion = false;
+
+  /* Last-rendered state, so the DOM is touched only when something changed.
+     A frame is cheap; a DOM write is not, and this runs sixty times a second. */
+  /* The chord currently on screen, playing or previewed. One variable, because
+     three separate bugs came from the label renderers each deciding for
+     themselves whether a chord existed: at rest the note names went blank, the
+     numbers toggle did not reach the big chord, and switching invitation lit
+     nothing until playback started. */
+  var currentChord = null;
+  var lastChordIndex = -1;
+  var lastBeat = -1;
+  var lastLit = '';
+  var lastState = '';
+
+  /* ---------------------------------------------------------------- storage */
+
+  /* Only three things are ever stored and none of them is a person: which tempo,
+     which invitation, and the two label toggles. PRD section 8. Every access is
+     guarded because private mode and locked-down iPads throw on the accessor. */
+  function remember(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* fine */ }
+  }
+  function recall(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  /* ---------------------------------------------------------------- problems */
+
+  function showProblem(heading, lines) {
+    el.problemHead.textContent = heading;
+    el.problemBody.innerHTML = '';
+    var list = document.createElement('ul');
+    (lines || []).forEach(function (line) {
+      var item = document.createElement('li');
+      item.textContent = line;
+      list.appendChild(item);
+    });
+    if (list.childNodes.length) el.problemBody.appendChild(list);
+    el.problem.hidden = false;
+    el.playBtn.disabled = true;
+  }
+
+  /* ------------------------------------------------------------ config load */
+
+  /* The page is addressed by config ID, not by path: `?config=pwt-4-5-6-3-c`.
+
+     Deliberately an id and not a URL. This loads a <script>, because fetch() is
+     blocked on a file:// page and every Lab tool has to open from a double-click.
+     A script tag built from a user-supplied string is a much sharper edge than a
+     fetch, so the input is not sanitised, it is validated against a pattern that
+     admits nothing but a lowercase slug. A play-along link gets forwarded to
+     parents; it must never become a way to make this page run someone else's
+     code. */
+  function configIdFromQuery() {
+    var raw = null;
+    try {
+      raw = new URLSearchParams(window.location.search).get('config');
+    } catch (e) { raw = null; }
+    if (!raw) return { id: DEFAULT_CONFIG_ID };
+    var id = String(raw).trim().toLowerCase();
+    if (id.slice(-15) === '.playalong.json') id = id.slice(0, -15);
+    if (id.slice(-13) === '.playalong.js') id = id.slice(0, -13);
+    if (!CONFIG_ID_PATTERN.test(id)) {
+      return { id: null, refused: String(raw) };
+    }
+    return { id: id };
+  }
+
+  function loadConfigScript(id, onDone) {
+    var existing = (window.PLAY_ALONG_CONFIGS || {})[id];
+    if (existing) { onDone(existing); return; }
+    var tag = document.createElement('script');
+    tag.src = id + '.playalong.js';
+    tag.onload = function () { onDone((window.PLAY_ALONG_CONFIGS || {})[id] || null); };
+    tag.onerror = function () { onDone(null); };
+    document.head.appendChild(tag);
+  }
+
+  /* ------------------------------------------------------------------ setup */
+
+  function start() {
+    try {
+      reducedMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (e) { reducedMotion = false; }
+
+    var wanted = configIdFromQuery();
+    if (!wanted.id) {
+      showProblem('That link does not look right', [
+        'The play-along name in the address is not one this page can open: ' +
+        wanted.refused,
+        'A play-along link ends with something like ?config=pwt-i-iv-c'
+      ]);
+      return;
+    }
+
+    loadConfigScript(wanted.id, function (loaded) {
+      if (!loaded) {
+        showProblem('This play-along could not be loaded', [
+          'No play-along named "' + wanted.id + '" was found next to this page.',
+          'If your teacher just sent this link, tell them the file may not be ' +
+          'uploaded yet.'
+        ]);
+        return;
+      }
+      var check = PlayAlongEngine.validate(loaded);
+      if (!check.ok) {
+        showProblem('This play-along could not be loaded', check.problems);
+        return;
+      }
+      config = loaded;
+      build();
+    });
+  }
+
+  function build() {
+    el.title.textContent = config.title || 'Play Along';
+    document.title = (config.title || 'Play Along') + ' · Play Well Lab';
+    el.keyLine.textContent = 'Key of ' + config.key + ' · ' +
+      config.chords.map(function (c) { return c.letter; }).join('  ');
+    el.mission.textContent = config.mission || '';
+    el.rights.textContent = config.rights || '';
+
+    showNames = recall(STORE.names) === '1';
+    showNumbers = recall(STORE.numbers) === '1';
+    el.namesToggle.setAttribute('aria-pressed', showNames ? 'true' : 'false');
+    el.numbersToggle.setAttribute('aria-pressed', showNumbers ? 'true' : 'false');
+
+    var savedInvitation = recall(STORE.invitation);
+    if (savedInvitation === 'start' || savedInvitation === 'build' ||
+        savedInvitation === 'explore') invitation = savedInvitation;
+
+    buildTiers();
+    buildInvitations();
+    buildRail();
+    buildBeats();
+    buildKeyboard();
+
+    var savedTier = recall(STORE.tier);
+    var wanted = null;
+    try {
+      wanted = new URLSearchParams(window.location.search).get('tier');
+    } catch (e) { wanted = null; }
+    selectTier(pickTier(wanted) || pickTier(savedTier) || config.tiers[0].id);
+
+    el.playBtn.addEventListener('click', togglePlay);
+    el.namesToggle.addEventListener('click', function () {
+      showNames = !showNames;
+      el.namesToggle.setAttribute('aria-pressed', showNames ? 'true' : 'false');
+      remember(STORE.names, showNames ? '1' : '0');
+      renderKeyboardLabels();
+    });
+    el.numbersToggle.addEventListener('click', function () {
+      showNumbers = !showNumbers;
+      el.numbersToggle.setAttribute('aria-pressed', showNumbers ? 'true' : 'false');
+      remember(STORE.numbers, showNumbers ? '1' : '0');
+      relabelChords();
+    });
+
+    renderIdle();
+  }
+
+  function pickTier(id) {
+    if (!id) return null;
+    return PlayAlongEngine.tier(config, id) ? id : null;
+  }
+
+  /* ------------------------------------------------------------------ tiers */
+
+  function buildTiers() {
+    el.tiers.innerHTML = '';
+    config.tiers.forEach(function (tier) {
+      var button = document.createElement('button');
+      button.className = 'btn';
+      button.type = 'button';
+      button.textContent = tier.label;
+      button.setAttribute('aria-pressed', 'false');
+      button.dataset.tier = tier.id;
+      button.addEventListener('click', function () { selectTier(tier.id); });
+      el.tiers.appendChild(button);
+    });
+  }
+
+  function selectTier(id) {
+    var tier = PlayAlongEngine.tier(config, id);
+    if (!tier) return;
+    var wasPlaying = audio && !audio.paused;
+    tierId = tier.id;
+    remember(STORE.tier, tierId);
+
+    Array.prototype.forEach.call(el.tiers.children, function (button) {
+      button.setAttribute('aria-pressed',
+        button.dataset.tier === tierId ? 'true' : 'false');
+    });
+
+    el.devNotice.hidden = String(tier.audio).indexOf('placeholder') === -1;
+
+    stopLoop();
+    discardAudio();
+    audio = new Audio();
+    audio.preload = 'auto';
+    audio.src = tier.audio;
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onAudioError);
+    audio.addEventListener('canplay', clearAudioStatus);
+    audio.addEventListener('playing', clearAudioStatus);
+    audio.addEventListener('waiting', onWaiting);
+    audio.load();
+
+    /* Play is enabled the moment a tier is chosen, NOT when `canplay` fires.
+       Found on the first run: a large WAV served without HTTP range support
+       leaves readyState at 0 indefinitely and never fires `canplay` OR `error`,
+       so gating the button on it left a permanently dead grey Play with no
+       explanation. A button that cannot be pressed and does not say why is the
+       worst of both. Press it, and either it plays or the error handler speaks. */
+    el.problem.hidden = true;
+    el.playBtn.disabled = false;
+    if (loadingTimer) clearTimeout(loadingTimer);
+    loadingTimer = setTimeout(function () {
+      if (audio && audio.readyState === 0) setAudioStatus('still loading the track');
+    }, 4000);
+
+    lastChordIndex = -1; lastBeat = -1; lastLit = ''; lastState = '';
+    renderIdle();
+    if (wasPlaying) play();
+  }
+
+  /* Detach the listeners BEFORE letting go of an audio element. Clearing src
+     (or just abandoning the element) queues an asynchronous `error` event on
+     the OLD audio, and its still-attached onAudioError would put up "the track
+     is not published yet" and disable Play -- immediately after the student
+     picked a new tempo. Found by the tier-switch harness run on 2026-08-26:
+     every tier change after the first killed the Play button. */
+  function onWaiting() { setAudioStatus('buffering'); }
+
+  /* Every listener attached in selectTier is detached here, by reference. The
+     `waiting` one was an anonymous function and therefore undetachable, which is
+     the same shape as the bug this function exists to fix: a discarded audio
+     element firing a handler that writes to the live page. It cost a stale
+     status line rather than a dead Play button, but it is the same mistake. */
+  function discardAudio() {
+    if (!audio) return;
+    audio.pause();
+    audio.removeEventListener('ended', onEnded);
+    audio.removeEventListener('error', onAudioError);
+    audio.removeEventListener('canplay', clearAudioStatus);
+    audio.removeEventListener('playing', clearAudioStatus);
+    audio.removeEventListener('waiting', onWaiting);
+    audio.removeAttribute('src');
+    try { audio.load(); } catch (e) { /* an aborted load may complain; fine */ }
+    audio = null;
+  }
+
+  function setAudioStatus(text) { el.audioStatus.textContent = text || ''; }
+  function clearAudioStatus() {
+    if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
+    setAudioStatus('');
+  }
+
+  function onAudioError() {
+    clearAudioStatus();
+    showProblem('The track for this play-along is not published yet', [
+      'The page and the chords are fine; the audio file is missing.',
+      'Nothing here will pretend to play without it.'
+    ]);
+    stopLoop();
+    el.playBtn.textContent = 'Play';
+  }
+
+  /* Loop by seeking rather than by the `loop` attribute, so the return lands on
+     the tier's own downbeat offset instead of on byte zero. A bounced file's
+     leading silence is not always nothing. */
+  function onEnded() {
+    var tier = PlayAlongEngine.tier(config, tierId);
+    try { audio.currentTime = (tier && tier.audioOffsetSeconds) || 0; } catch (e) {}
+    var resumed = audio.play();
+    if (resumed && resumed.catch) resumed.catch(function () {});
+  }
+
+  /* -------------------------------------------------------------- transport */
+
+  function togglePlay() {
+    if (!audio) return;
+    if (audio.paused) play(); else pause();
+  }
+
+  /* Started from inside the click handler, which is what satisfies iOS. There is
+     no second unlock scheme here: this page uses no Web Audio at all, so
+     audio-engine's pointerdown unlock is neither needed nor involved. */
+  function play() {
+    var started = audio.play();
+    if (started && started.catch) {
+      started.catch(function () {
+        showProblem('This device would not start the track', [
+          'Tap Play once more. Some devices need a second tap.'
+        ]);
+      });
+    }
+    el.playBtn.textContent = 'Pause';
+    startLoop();
+  }
+
+  function pause() {
+    audio.pause();
+    el.playBtn.textContent = 'Play';
+    stopLoop();                 /* a paused page must not animate a still image */
+  }
+
+  function startLoop() {
+    if (raf !== null) return;
+    raf = requestAnimationFrame(frame);
+  }
+
+  function stopLoop() {
+    if (raf === null) return;
+    cancelAnimationFrame(raf);
+    raf = null;
+  }
+
+  function frame() {
+    render(PlayAlongEngine.positionAt(config, tierId, audio ? audio.currentTime : NaN));
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* ------------------------------------------------------------------- rail */
+
+  function chordLabel(chord) {
+    return showNumbers ? chord.number : chord.letter;
+  }
+
+  function buildRail() {
+    el.rail.innerHTML = '';
+    PlayAlongEngine.timeline(config, tierId || config.tiers[0].id)
+      .forEach(function (entry) {
+        var item = document.createElement('li');
+        var name = document.createElement('div');
+        name.className = 'rail-name';
+        name.textContent = chordLabel(entry.chord);
+        var bars = document.createElement('div');
+        bars.className = 'rail-bars';
+        bars.textContent = entry.bars + (entry.bars === 1 ? ' bar' : ' bars');
+        item.appendChild(name);
+        item.appendChild(bars);
+        el.rail.appendChild(item);
+      });
+  }
+
+  function relabelChords() {
+    Array.prototype.forEach.call(el.rail.children, function (item, index) {
+      item.firstChild.textContent = chordLabel(config.chords[index]);
+    });
+    if (currentChord) el.nowChord.textContent = chordLabel(currentChord);
+    if (lastState === 'pre-roll') el.nowChord.textContent = '';
+    renderKeyboardLabels();
+  }
+
+  function buildBeats() {
+    el.beats.innerHTML = '';
+    var beats = (config.meter && config.meter.beats) || 4;
+    for (var i = 0; i < beats; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'beat' + (i === 0 ? ' is-downbeat' : '');
+      el.beats.appendChild(dot);
+    }
+  }
+
+  /* --------------------------------------------------------------- keyboard */
+
+  /* Two octaves, MIDI 48 (C3) to 72 (C5). The config's rootNote lives in the C3
+     octave and its anchorNotes and colorNotes live in the C4 octave, so nothing
+     it can ask for falls off the end. There is a Python test holding the roots
+     inside 48..59 so that stays true. */
+  var LOW_MIDI = 48, HIGH_MIDI = 72;
+  var WHITE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+  var BLACK_OFFSET = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 };  /* pc -> white index in octave */
+  var WHITE_W = 42, WHITE_H = 130, BLACK_W = 26, BLACK_H = 80;
+
+  function isWhite(midi) { return WHITE_SEMITONES.indexOf(midi % 12) !== -1; }
+
+  function whiteIndexOf(midi) {
+    var count = 0;
+    for (var m = LOW_MIDI; m < midi; m++) if (isWhite(m)) count++;
+    return count;
+  }
+
+  function buildKeyboard() {
+    var svg = el.keyboard;
+    var kept = svg.querySelector('title');
+    svg.innerHTML = '';
+    if (kept) svg.appendChild(kept);
+
+    var whites = [], blacks = [];
+    for (var midi = LOW_MIDI; midi <= HIGH_MIDI; midi++) {
+      (isWhite(midi) ? whites : blacks).push(midi);
+    }
+    svg.setAttribute('viewBox', '0 0 ' + (whites.length * WHITE_W) + ' ' + (WHITE_H + 2));
+
+    whites.forEach(function (midi) {
+      var rect = rectFor(midi, 'wk', whiteIndexOf(midi) * WHITE_W, 0, WHITE_W, WHITE_H);
+      svg.appendChild(rect);
+    });
+    /* Black keys after the whites so they paint on top, and each one is its own
+       full-height-of-itself target. Black-key touch targets on a real iPhone are
+       a documented Lab release check (DEPLOY.md step 4), not a detail. */
+    blacks.forEach(function (midi) {
+      var octaveStart = midi - (midi % 12);
+      var whiteIndex = whiteIndexOf(octaveStart) + BLACK_OFFSET[midi % 12];
+      var x = whiteIndex * WHITE_W - BLACK_W / 2;
+      svg.appendChild(rectFor(midi, 'bk', x, 0, BLACK_W, BLACK_H));
+    });
+    blacks.concat(whites).forEach(function (midi) {
+      svg.appendChild(labelFor(midi, isWhite(midi)));
+    });
+  }
+
+  function rectFor(midi, cls, x, y, w, h) {
+    var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('class', cls);
+    rect.setAttribute('x', x); rect.setAttribute('y', y);
+    rect.setAttribute('width', w); rect.setAttribute('height', h);
+    rect.setAttribute('rx', 3);
+    rect.dataset.midi = midi;
+    return rect;
+  }
+
+  function labelFor(midi, white) {
+    var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('class', 'kn' + (white ? '' : ' on-black'));
+    var octaveStart = midi - (midi % 12);
+    var x = white
+      ? whiteIndexOf(midi) * WHITE_W + WHITE_W / 2
+      : (whiteIndexOf(octaveStart) + BLACK_OFFSET[midi % 12]) * WHITE_W;
+    text.setAttribute('x', x);
+    text.setAttribute('y', white ? WHITE_H - 9 : BLACK_H - 9);
+    text.dataset.midi = midi;
+    text.textContent = '';
+    return text;
+  }
+
+  /* Note names come from the config, never from the MIDI number. Deriving them
+     here would print C# in a flat key and disagree with the chart the student is
+     reading off in the same lesson. */
+  function nameFor(chord, midi) {
+    if (!chord) return '';
+    if (midi === chord.rootNote) return chord.rootName || '';
+    var at = (chord.anchorNotes || []).indexOf(midi);
+    if (at !== -1 && chord.anchorNames) return chord.anchorNames[at] || '';
+    at = (config.colorNotes || []).indexOf(midi);
+    if (at !== -1 && config.colorNames) return config.colorNames[at] || '';
+    return '';
+  }
+
+  function renderKeyboard(position) {
+    var lit = PlayAlongEngine.litNotes(config, position, invitation);
+    var signature = lit.join(',') + '|' + invitation + '|' +
+                    (position && position.chordIndex);
+    if (signature === lastLit) return;
+    lastLit = signature;
+
+    var chord = position && position.chord;
+    var anchors = (chord && chord.anchorNotes) || [];
+    var root = chord ? chord.rootNote : null;
+
+    Array.prototype.forEach.call(el.keyboard.querySelectorAll('rect'), function (key) {
+      var midi = Number(key.dataset.midi);
+      var base = key.getAttribute('class').indexOf('bk') !== -1 ? 'bk' : 'wk';
+      var extra = '';
+      if (lit.indexOf(midi) !== -1) {
+        if (midi === root) extra = ' is-root';
+        else if (anchors.indexOf(midi) !== -1) extra = ' is-anchor';
+        else extra = ' is-palette';
+      }
+      key.setAttribute('class', base + extra);
+    });
+    renderKeyboardLabels(chord);
+  }
+
+  function renderKeyboardLabels(chord) {
+    if (chord === undefined) chord = currentChord;
+    Array.prototype.forEach.call(el.keyboard.querySelectorAll('text.kn'), function (label) {
+      if (!showNames) { label.textContent = ''; return; }
+      var midi = Number(label.dataset.midi);
+      var owner = el.keyboard.querySelector('rect[data-midi="' + midi + '"]');
+      var shown = owner && owner.getAttribute('class').indexOf('is-') !== -1;
+      label.textContent = shown ? nameFor(chord, midi) : '';
+    });
+  }
+
+  /* ----------------------------------------------------------------- render */
+
+  /* At rest the page shows the FIRST chord, greyed, with its notes already on the
+     keyboard.
+
+     Found by looking at it: with nothing playing, a blank keyboard and an em-dash
+     read as broken, and a student's first impression of the tool is that it did
+     not load. Showing the opening chord makes the page explain itself before a
+     single tap, and it is honest -- that IS what is about to happen. The greyed
+     colour and the "starts on" line keep it from being mistaken for playback. */
+  function renderIdle() {
+    lastChordIndex = -1; lastBeat = -1; lastLit = ''; lastState = '';
+    var first = config && config.chords[0];
+    el.nowChord.textContent = first ? chordLabel(first) : '—';
+    el.nowChord.className = 'now-chord is-waiting';
+    el.nowNext.textContent = first ? 'starts here when you press play' : '';
+    el.chordFill.style.width = '0%';
+    Array.prototype.forEach.call(el.beats.children, function (dot) {
+      dot.className = dot.className.replace(' is-on', '');
+    });
+    Array.prototype.forEach.call(el.rail.children, function (item, index) {
+      item.className = index === 0 ? 'is-next' : '';
+    });
+    /* litNotes reads only `state` and `chord`, so a preview position is a
+       legitimate use of the contract rather than a fake. */
+    lastState = 'idle';
+    currentChord = first || null;
+    renderPreview();
+  }
+
+  function renderPreview() {
+    if (!currentChord) { renderKeyboard(null); return; }
+    lastLit = '';
+    renderKeyboard({ state: 'playing', chord: currentChord, chordIndex: 0 });
+  }
+
+  /* Re-draw whatever is on screen right now. While the track is playing the next
+     animation frame would do it anyway; while it is stopped nothing else will. */
+  function refresh() {
+    if (audio && !audio.paused) { lastLit = ''; return; }
+    renderPreview();
+  }
+
+  function render(position) {
+    if (!position) {
+      if (lastState !== 'idle') renderIdle();
+      return;
+    }
+
+    if (position.state === 'pre-roll') {
+      if (lastState !== 'pre-roll') {
+        lastState = 'pre-roll';
+        el.nowChord.className = 'now-chord is-waiting';
+        renderKeyboard(position);
+      }
+      el.nowChord.textContent = String(Math.ceil(position.countdownSeconds));
+      el.nowNext.textContent = 'Starts on ' + chordLabel(position.nextChord);
+      el.chordFill.style.width = '0%';
+      return;
+    }
+
+    lastState = 'playing';
+
+    if (position.chordIndex !== lastChordIndex) {
+      lastChordIndex = position.chordIndex;
+      currentChord = position.chord;
+      el.nowChord.textContent = chordLabel(position.chord);
+      el.nowChord.className = 'now-chord';
+      el.nowNext.innerHTML = 'next: <b>' + chordLabel(position.nextChord) + '</b>';
+      /* Announce the chord, and only the chord. A live region updated every
+         frame -- or on every beat -- floods a screen reader into uselessness. */
+      el.live.textContent = position.chord.letter + ', the ' + position.chord.number;
+      Array.prototype.forEach.call(el.rail.children, function (item, index) {
+        item.className = index === position.chordIndex ? 'is-active'
+          : index === (position.chordIndex + 1) % config.chords.length ? 'is-next'
+          : index < position.chordIndex ? 'is-past' : '';
+      });
+    }
+
+    if (position.beat !== lastBeat) {
+      lastBeat = position.beat;
+      Array.prototype.forEach.call(el.beats.children, function (dot, index) {
+        var on = index === position.beat - 1;
+        var base = index === 0 ? 'beat is-downbeat' : 'beat';
+        dot.className = on ? base + ' is-on' : base;
+      });
+    }
+
+    /* Reduced motion steps through the chord per beat instead of gliding: the
+       same information, none of the movement. */
+    var beats = (config.meter && config.meter.beats) || 4;
+    var progress;
+    if (reducedMotion) {
+      var beatsIntoChord = Math.floor(position.chordTime /
+        (position.chordSeconds / (position.chord.bars * beats)));
+      progress = beatsIntoChord / (position.chord.bars * beats) * 100;
+    } else {
+      progress = position.chordProgress * 100;
+    }
+    el.chordFill.style.width = Math.max(0, Math.min(100, progress)) + '%';
+
+    renderKeyboard(position);
+  }
+
+  /* ------------------------------------------------------------ invitations */
+
+  function buildInvitations() {
+    el.invitations.innerHTML = '';
+    [['start', 'Start'], ['build', 'Build'], ['explore', 'Explore']]
+      .forEach(function (pair) {
+        var button = document.createElement('button');
+        button.className = 'btn';
+        button.type = 'button';
+        button.textContent = pair[1];
+        button.dataset.invitation = pair[0];
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', function () { selectInvitation(pair[0]); });
+        el.invitations.appendChild(button);
+      });
+    selectInvitation(invitation);
+  }
+
+  function selectInvitation(which) {
+    invitation = which;
+    remember(STORE.invitation, which);
+    Array.prototype.forEach.call(el.invitations.children, function (button) {
+      button.setAttribute('aria-pressed',
+        button.dataset.invitation === which ? 'true' : 'false');
+    });
+    el.invText.textContent = (config.invitations && config.invitations[which]) || '';
+    lastLit = '';                     /* the lit set changed without the chord */
+    refresh();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>

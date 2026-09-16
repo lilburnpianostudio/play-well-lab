@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rhythm Track · Play Well Lab</title>
+<style>
+  :root{
+    --teal:#2A7F7B; --teal-bright:#4FC9C2; --teal-light:#DCEBE9; --teal-dark:#1d5a57;
+    --marigold:#F4A93C; --clay:#C75D4A; --ivory:#FBF6EC; --sand:#F2E4CA;
+    --charcoal:#2B2A28; --muted:#8a8884; --border:rgba(43,42,40,0.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--ivory);color:var(--charcoal);padding-bottom:90px}
+  header{background:var(--teal-dark);color:var(--ivory);padding:14px 18px}
+  header h1{font-size:1.05rem;font-weight:600}
+  header .lab-tag{font-size:.7rem;opacity:.75;letter-spacing:1px;text-transform:uppercase}
+  .wrap{max-width:900px;margin:0 auto;padding:16px}
+
+  .levels{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .lvl{
+    border:1px solid var(--teal);background:transparent;color:var(--teal-dark);
+    border-radius:20px;padding:6px 13px;font-size:.85rem;cursor:pointer;font-weight:600;
+  }
+  .lvl.active{background:var(--teal);color:#fff}
+  .lvl.locked{opacity:.45;border-color:var(--muted);color:var(--muted)}
+  .lvl.locked.active{background:var(--muted);color:#fff}
+  .lvl .pct{font-weight:400;font-size:.7rem;opacity:.8}
+
+  .pattern-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-bottom:16px}
+  .pcard{
+    background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;
+    box-shadow:0 1px 3px rgba(43,42,40,.05);
+  }
+  .pcard.sel{outline:2px solid var(--teal)}
+  .pcard h3{font-size:.95rem;margin-bottom:3px}
+  .pcard .meta{font-size:.72rem;color:var(--muted)}
+  .pcard .done-mark{float:right;color:var(--teal);font-size:1rem}
+
+  .stage{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(43,42,40,.05)}
+  .stage h2{font-size:1.15rem;margin-bottom:2px}
+  .stage .meta{font-size:.8rem;color:var(--muted);margin-bottom:12px}
+  .tip{background:var(--sand);border-radius:9px;padding:10px 12px;font-size:.85rem;margin:12px 0;line-height:1.45}
+  .tip b{color:var(--teal-dark)}
+  .quiz-result{border-radius:9px;padding:10px 12px;font-size:.9rem;margin:10px 0;display:none}
+  .quiz-result.pass{display:block;background:var(--teal-light);color:var(--teal-dark)}
+  .quiz-result.try{display:block;background:#f6ddd8;color:var(--clay)}
+
+  .gridwrap{overflow-x:auto;padding-bottom:4px}
+  table.grid{border-collapse:separate;border-spacing:3px;margin:6px 0}
+  .grid th{font-size:.7rem;color:var(--muted);font-weight:600;min-width:34px;padding-bottom:2px}
+  .grid th.beat{color:var(--charcoal)}
+  .grid td.lbl{font-size:.75rem;color:var(--muted);padding-right:8px;white-space:nowrap;font-weight:600}
+  .cell{width:34px;height:34px;border-radius:7px;background:var(--teal-light);opacity:.45}
+  .cell.hit{opacity:1}
+  .cell.hit.rh{background:var(--teal)}
+  .cell.hit.lh{background:var(--marigold)}
+  .cell .n{display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:.7rem;font-weight:700}
+  .cell.hit.lh .n{color:var(--charcoal)}
+  .grid td.playhead{outline:2px solid var(--clay);outline-offset:-1px;border-radius:7px}
+
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .btn{border:none;border-radius:8px;padding:9px 16px;font-size:.92rem;cursor:pointer;background:var(--teal);color:#fff;font-weight:600}
+  .btn.gold{background:var(--marigold);color:var(--charcoal)}
+  .btn.ghost{background:transparent;color:var(--teal-dark);border:1px solid var(--teal)}
+  .btn:active{transform:scale(.97)}
+  select{background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:.85rem}
+  .ctl{display:flex;flex-direction:column;gap:1px}
+  .ctl label{font-size:.62rem;color:var(--muted)}
+  .bpm-box{display:flex;align-items:center;gap:8px}
+  .bpm-box input[type=range]{width:130px;accent-color:var(--teal)}
+  .bpm-num{font-size:1.2rem;font-weight:700;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+  .canplay{display:flex;align-items:center;gap:8px;font-size:.9rem;margin-top:14px;cursor:pointer;user-select:none}
+  .canplay input{width:18px;height:18px;accent-color:var(--teal)}
+  .tapzone{
+    display:none;margin-top:12px;width:100%;padding:26px 0;border:none;border-radius:14px;
+    background:var(--teal);color:#fff;font-size:1.2rem;font-weight:700;cursor:pointer;
+    touch-action:manipulation;user-select:none;
+  }
+  .tapzone:active{background:var(--teal-dark)}
+  .tapzone.on{display:block}
+  .helpbtn{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--teal-bright);background:transparent;color:var(--ivory);font-size:1rem;font-weight:700;cursor:pointer}
+  .legend{font-size:.75rem;color:var(--muted);margin:2px 0 6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .sw{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+  .sw.rh{background:var(--teal)} .sw.lh{background:var(--marigold)}
+  .overlay{position:fixed;inset:0;background:rgba(43,42,40,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+  .overlay.hidden{display:none}
+  .tut{background:var(--ivory);border-radius:16px;max-width:470px;width:100%;padding:22px}
+  .tut h2{font-size:1.05rem;margin-bottom:8px;color:var(--teal-dark)}
+  .tut p{font-size:.92rem;line-height:1.55;margin-bottom:10px}
+  .tut .foot{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px}
+  .tut .dots{font-size:.8rem;color:var(--muted)}
+  @media (max-width:520px){ .cell{width:26px;height:26px} .grid th{min-width:26px} }
+</style>
+</head>
+<body>
+<header style="position:relative">
+  <h1>&#129345; Rhythm Track</h1>
+  <div class="lab-tag">Thomas Music Studio · Play Well Lab · Beginner to Pro</div>
+  <button class="helpbtn" id="helpBtn" title="How this works">?</button>
+</header>
+
+<div class="overlay hidden" id="tutOverlay">
+  <div class="tut">
+    <h2 id="tutH"></h2>
+    <div id="tutP"></div>
+    <div class="foot">
+      <span class="dots" id="tutDots"></span>
+      <span>
+        <button class="btn ghost" id="tutBack">Back</button>
+        <button class="btn" id="tutNext">Next</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="levels" id="levels"></div>
+  <div class="pattern-list" id="plist"></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<script src="samples.js"></script>
+<script>
+/* ============================================================
+   Rhythm Track v0.2 (single file + samples.js sidecar)
+   Every pattern is a one-bar grid. div = grid steps per beat
+   (1 = the step IS the pulse, 2 = eighths, 3 = triplet feel,
+   4 = sixteenths). Events: {s: step, d: duration, n: note role}
+   Roles: R root, 3 third, 5 fifth, 8 octave root, C full chord.
+   accents = steps where the click accents (default [0]).
+   Sounds: FluidR3 samples + drum one-shots via samples.js,
+   synth fallback if it's missing. Tap Quiz scores your taps
+   against the right-hand pattern over 4 bars.
+   ============================================================ */
+const LEVELS = ['1 · Foundations','2 · Independence','3 · Flow','4 · Groove','5 · Syncopation','6 · Pro Moves','7 · Beyond the Bar'];
+
+const PATTERNS = [
+ // Level 1
+ {id:'steady-quarters', lvl:1, name:'Steady Quarters', meter:4, div:2, bpm:80,
+  rh:[{s:0,d:2,n:'C'},{s:2,d:2,n:'C'},{s:4,d:2,n:'C'},{s:6,d:2,n:'C'}], lh:[{s:0,d:8,n:'R'}],
+  tip:'Count 1-2-3-4 out loud. Right hand plays the chord on every beat, left hand holds one deep root. Keep the wrist loose; let the arm drop, do not punch.'},
+ {id:'halves-together', lvl:1, name:'Halves Together', meter:4, div:2, bpm:80,
+  rh:[{s:0,d:4,n:'C'},{s:4,d:4,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:4,d:4,n:'R'}],
+  tip:'Both hands land together on 1 and 3. The skill here is landing at exactly the same instant. Listen for one sound, not two.'},
+ {id:'quarter-bass', lvl:1, name:'Walking Heartbeat', meter:4, div:2, bpm:80,
+  rh:[{s:0,d:8,n:'C'}], lh:[{s:0,d:2,n:'R'},{s:2,d:2,n:'R'},{s:4,d:2,n:'R'},{s:6,d:2,n:'R'}],
+  tip:'Now the left hand keeps the pulse while the right hand holds. This is the first taste of hands doing different jobs.'},
+ // Level 2
+ {id:'boom-chuck', lvl:2, name:'Boom Chuck', meter:4, div:2, bpm:88,
+  rh:[{s:2,d:2,n:'C'},{s:6,d:2,n:'C'}], lh:[{s:0,d:2,n:'R'},{s:4,d:2,n:'R'}],
+  tip:'The classic country and folk engine. BOOM (left) on 1 and 3, chuck (right) on 2 and 4. If you can talk while playing it, you own it.'},
+ {id:'waltz', lvl:2, name:'Waltz Time', meter:3, div:2, bpm:96,
+  rh:[{s:2,d:2,n:'C'},{s:4,d:2,n:'C'}], lh:[{s:0,d:2,n:'R'}],
+  tip:'Oom-pah-pah. One heavy beat, two light ones. Make beat 1 twice as strong as 2 and 3 and it will start to spin like a dance.'},
+ {id:'march-bass', lvl:2, name:'Root-Five March', meter:4, div:2, bpm:88,
+  rh:[{s:0,d:8,n:'C'}], lh:[{s:0,d:2,n:'R'},{s:2,d:2,n:'5'},{s:4,d:2,n:'R'},{s:6,d:2,n:'5'}],
+  tip:'Left hand alternates root and fifth like a tuba. This bass line powers thousands of songs; learn to do it without looking.'},
+ // Level 3
+ {id:'alberti', lvl:3, name:'Alberti Bass', meter:4, div:2, bpm:84,
+  rh:[{s:0,d:4,n:'C'},{s:4,d:4,n:'C'}], lh:[{s:0,d:1,n:'R'},{s:1,d:1,n:'5'},{s:2,d:1,n:'3'},{s:3,d:1,n:'5'},{s:4,d:1,n:'R'},{s:5,d:1,n:'5'},{s:6,d:1,n:'3'},{s:7,d:1,n:'5'}],
+  tip:'Mozart\'s favorite engine: low-high-middle-high. Keep the eighths perfectly even and quiet; it should ripple, not gallop.'},
+ {id:'pop-eighths', lvl:3, name:'Pop Eighths', meter:4, div:2, bpm:92,
+  rh:[{s:0,d:1,n:'C'},{s:1,d:1,n:'C'},{s:2,d:1,n:'C'},{s:3,d:1,n:'C'},{s:4,d:1,n:'C'},{s:5,d:1,n:'C'},{s:6,d:1,n:'C'},{s:7,d:1,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:4,d:4,n:'R'}],
+  tip:'Straight eighth chords, the heartbeat of modern pop. Accent beats 2 and 4 slightly and it comes alive.'},
+ {id:'arpeggio-flow', lvl:3, name:'Arpeggio Flow', meter:4, div:2, bpm:84,
+  rh:[{s:0,d:4,n:'C'},{s:4,d:4,n:'C'}], lh:[{s:0,d:2,n:'R'},{s:2,d:2,n:'5'},{s:4,d:2,n:'8'},{s:6,d:2,n:'5'}],
+  tip:'Left hand climbs root, fifth, octave and comes back down. This is the ballad bass you hear on every wedding playlist.'},
+ // Level 4
+ {id:'ballad-12-8', lvl:4, name:'Ballad 12/8', meter:4, div:3, bpm:60,
+  rh:[{s:0,d:1,n:'R'},{s:1,d:1,n:'3'},{s:2,d:1,n:'5'},{s:3,d:1,n:'R'},{s:4,d:1,n:'3'},{s:5,d:1,n:'5'},{s:6,d:1,n:'R'},{s:7,d:1,n:'3'},{s:8,d:1,n:'5'},{s:9,d:1,n:'R'},{s:10,d:1,n:'3'},{s:11,d:1,n:'5'}], lh:[{s:0,d:6,n:'R'},{s:6,d:6,n:'R'}],
+  tip:'Triplets all the way through, the slow-dance feel of the 50s and of gospel. Count 1-and-a 2-and-a and let it roll like waves.'},
+ {id:'the-push', lvl:4, name:'The Push', meter:4, div:2, bpm:92,
+  rh:[{s:0,d:3,n:'C'},{s:3,d:4,n:'C'},{s:7,d:1,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:4,d:4,n:'R'}],
+  tip:'The chord on the AND of 2 arrives early: that is a push, the most common syncopation in pop. Feel it lean forward.'},
+ {id:'tresillo', lvl:4, name:'Tresillo (3+3+2)', meter:4, div:2, bpm:96,
+  rh:[{s:0,d:3,n:'C'},{s:3,d:3,n:'C'},{s:6,d:2,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:4,d:4,n:'R'}],
+  tip:'Three, three, two. This one rhythm runs from Cuba to Ed Sheeran\'s Shape of You. Once you hear it you will find it everywhere.'},
+ // Level 5
+ {id:'charleston', lvl:5, name:'Charleston Comp', meter:4, div:2, bpm:100,
+  rh:[{s:0,d:1,n:'C'},{s:3,d:1,n:'C'}], lh:[{s:0,d:2,n:'R'},{s:4,d:2,n:'R'}],
+  tip:'Beat 1, then the and-of-2, then space. Jazz comping starts here. The silence after the second hit is part of the rhythm; do not fill it.'},
+ {id:'offbeat-skank', lvl:5, name:'Offbeat Skank', meter:4, div:2, bpm:96,
+  rh:[{s:1,d:1,n:'C'},{s:3,d:1,n:'C'},{s:5,d:1,n:'C'},{s:7,d:1,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:4,d:4,n:'R'}],
+  tip:'Every chord lands on the AND, never the beat. Reggae and ska live here. Stay relaxed; tension makes you drift back onto the beat.'},
+ {id:'gospel-shuffle', lvl:5, name:'Gospel Shuffle', meter:4, div:3, bpm:76,
+  rh:[{s:0,d:2,n:'C'},{s:2,d:1,n:'C'},{s:3,d:2,n:'C'},{s:5,d:1,n:'C'},{s:6,d:2,n:'C'},{s:8,d:1,n:'C'},{s:9,d:2,n:'C'},{s:11,d:1,n:'C'}], lh:[{s:0,d:6,n:'R'},{s:6,d:6,n:'R'}],
+  tip:'Long-short, long-short: swing built on triplets. Play the short note lighter than the long one and it starts to bounce.'},
+ // Level 6
+ {id:'funk-sixteenths', lvl:6, name:'Funk Sixteenths', meter:4, div:4, bpm:92,
+  rh:[{s:0,d:1,n:'C'},{s:3,d:1,n:'C'},{s:6,d:2,n:'C'},{s:10,d:1,n:'C'},{s:12,d:1,n:'C'},{s:15,d:1,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:8,d:4,n:'R'}],
+  tip:'A sixteenth-note comp with holes in it. Funk is about the notes you leave out. Ghost the count under your breath: 1-e-and-a 2-e-and-a.'},
+ {id:'son-clave', lvl:6, name:'Son Clave (3-2)', meter:4, div:4, bpm:88,
+  rh:[{s:0,d:2,n:'C'},{s:3,d:2,n:'C'},{s:6,d:2,n:'C'},{s:10,d:2,n:'C'},{s:12,d:2,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:4,d:4,n:'5'},{s:8,d:4,n:'R'},{s:12,d:4,n:'5'}],
+  tip:'The five-hit key that unlocks Latin music. The left hand stays perfectly steady while the right plays the clave against it. This is real independence.'},
+ {id:'stride', lvl:6, name:'Stride', meter:4, div:2, bpm:100,
+  rh:[{s:0,d:1,n:'C'},{s:3,d:1,n:'C'}], lh:[{s:0,d:2,n:'R'},{s:2,d:2,n:'C'},{s:4,d:2,n:'5'},{s:6,d:2,n:'C'}],
+  tip:'Left hand leaps: low note, chord, low note, chord, while the right plays Charleston on top. Slow it way down first.'},
+ // Level 7: polyrhythms + odd meters
+ {id:'hemiola', lvl:7, name:'Hemiola (3 against 2)', label:'3:2', meter:3, div:2, bpm:72,
+  rh:[{s:0,d:2,n:'C'},{s:2,d:2,n:'C'},{s:4,d:2,n:'C'}], lh:[{s:0,d:3,n:'R'},{s:3,d:3,n:'R'}],
+  tip:'Right hand plays 3 even notes while the left plays 2 in the same bar. Say "nice cup of tea" to feel where they interlock. Both hands land together only on beat 1.'},
+ {id:'four-over-three', lvl:7, name:'Four Over Three', label:'4:3', meter:3, div:4, bpm:60,
+  rh:[{s:0,d:3,n:'C'},{s:3,d:3,n:'C'},{s:6,d:3,n:'C'},{s:9,d:3,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:4,d:4,n:'R'},{s:8,d:4,n:'R'}],
+  tip:'Four even right-hand notes stretched across three steady left-hand beats. Say "pass the golden butter" and land the hands together on 1. Advanced independence.'},
+ {id:'take-five', lvl:7, name:'Take Five Feel', label:'5/4', meter:5, div:2, bpm:100, accents:[0,6],
+  rh:[{s:0,d:3,n:'C'},{s:3,d:3,n:'C'},{s:6,d:2,n:'C'},{s:8,d:2,n:'C'}], lh:[{s:0,d:6,n:'R'},{s:6,d:4,n:'5'}],
+  tip:'Five beats split 3 + 2, the Dave Brubeck classic. Count 1-2-3, 1-2. The click accents both group starts; lean on them until the lopsided bar feels round.'},
+ {id:'seven-eight', lvl:7, name:'Seven Eight', label:'7/8 (2+2+3)', meter:7, div:1, bpm:150, accents:[0,2,4],
+  rh:[{s:0,d:2,n:'C'},{s:2,d:2,n:'C'},{s:4,d:3,n:'C'}], lh:[{s:0,d:4,n:'R'},{s:4,d:3,n:'5'}],
+  tip:'Seven quick pulses grouped 2+2+3. Count "ap-ple ap-ple pine-ap-ple". Every step here is one fast pulse, so the accented clicks are your landmarks.'}
+];
+
+/* ---------------- progress ---------------- */
+const LS = 'tms-rhythm-v1';
+let prog = {};
+try{ prog = JSON.parse(localStorage.getItem(LS)) || {}; }catch(e){}
+function saveProg(){ localStorage.setItem(LS, JSON.stringify(prog)); }
+
+/* ---------------- audio: samples + fallback ---------------- */
+const CHORDS = {
+  'C':{root:0,third:4,fifth:7}, 'F':{root:5,third:9,fifth:0}, 'G':{root:7,third:11,fifth:2},
+  'Am':{root:9,third:0,fifth:4}, 'Dm':{root:2,third:5,fifth:9}, 'Em':{root:4,third:7,fifth:11}
+};
+const S = window.BENCH_SAMPLES || null;
+let ctx=null, comp=null;
+const bufCache={}, bankNotesCache={};
+let curInst='piano', curKit='kit_acoustic', clickSound='hat';
+
+function audio(){
+  if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); comp=ctx.createDynamicsCompressor(); comp.connect(ctx.destination); }
+  if(ctx.state==='suspended') ctx.resume();
+  preloadBank(curInst); preloadBank('kit_acoustic'); preloadBank('kit_cr78'); preloadBank('kit_linn');
+}
+function b64buf(b64){ const bin=atob(b64),u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return u.buffer; }
+function preloadBank(bank){
+  if(!S||!S[bank]) return;
+  Object.entries(S[bank]).forEach(([name,b64])=>{
+    const k=bank+':'+name;
+    if(bufCache[k]) return;
+    bufCache[k]='pending';
+    ctx.decodeAudioData(b64buf(b64)).then(b=>bufCache[k]=b).catch(()=>delete bufCache[k]);
+  });
+}
+const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function noteMidi(n){ const m=n.match(/^([A-G])(b|#)?(\d)$/); return PC[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1); }
+function bankNotes(bank){
+  if(!bankNotesCache[bank]) bankNotesCache[bank]=Object.keys(S[bank]).map(n=>({name:n,midi:noteMidi(n)})).sort((a,b)=>a.midi-b.midi);
+  return bankNotesCache[bank];
+}
+function midiHz(m){ return 440*Math.pow(2,(m-69)/12); }
+function playSampled(bank,midi,t,dur,gain){
+  if(!S||!S[bank]) return false;
+  let best=null;
+  for(const x of bankNotes(bank)) if(!best||Math.abs(x.midi-midi)<Math.abs(best.midi-midi)) best=x;
+  const buf=bufCache[bank+':'+best.name];
+  if(!buf||buf==='pending') return false;
+  const src=ctx.createBufferSource(), g=ctx.createGain();
+  src.buffer=buf; src.playbackRate.value=Math.pow(2,(midi-best.midi)/12);
+  g.gain.setValueAtTime(gain,t);
+  g.gain.setValueAtTime(gain,t+Math.max(0.05,dur-0.09));
+  g.gain.linearRampToValueAtTime(0.0001,t+dur);
+  src.connect(g); g.connect(comp); src.start(t); src.stop(t+dur+0.1);
+  return true;
+}
+function playDrum(kit,drum,t,gain){
+  const buf=bufCache[kit+':'+drum];
+  if(!buf||buf==='pending') return false;
+  const src=ctx.createBufferSource(), g=ctx.createGain();
+  src.buffer=buf; g.gain.value=gain;
+  src.connect(g); g.connect(comp); src.start(t);
+  return true;
+}
+function tone(freq,t,dur,gain,type){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(gain,t+0.012);
+  g.gain.exponentialRampToValueAtTime(gain*0.3,t+Math.min(0.4,dur*0.6));
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(comp); o.start(t); o.stop(t+dur+0.05);
+}
+function playNote(midi,t,dur,gain,low){
+  if(!playSampled(curInst,midi,t,dur,gain)) tone(midiHz(midi),t,dur,gain*0.35,low?'sine':'triangle');
+}
+function playEvent(ev,hand,t,secPerStep){
+  const ch=CHORDS[curChord];
+  const dur=Math.max(0.12, ev.d*secPerStep*0.92);
+  if(ev.n==='C'){
+    const base = hand==='lh'?48:60;
+    [ch.root,ch.third,ch.fifth].forEach(pc=>playNote(base+pc,t,dur,hand==='lh'?0.35:0.4,false));
+  } else {
+    const pc = ev.n==='R'||ev.n==='8' ? ch.root : ev.n==='3' ? ch.third : ch.fifth;
+    const midi = (hand==='lh'?36:60) + pc + (ev.n==='8'?12:0);
+    playNote(midi,t,dur,hand==='lh'?0.7:0.5,hand==='lh');
+  }
+}
+function clickAt(t,accent){
+  if(clickSound==='beep'){ tone(accent?1568:1047,t,0.05,accent?0.28:0.15,'sine'); return; }
+  const kit = clickSound==='cr78' ? 'kit_cr78' : 'kit_linn';
+  const drum = clickSound==='kick' ? 'kick' : 'hihat';
+  if(!playDrum(clickSound==='kick'?curKit:kit, drum, t, accent?0.95:0.45))
+    tone(accent?1568:1047,t,0.05,accent?0.28:0.15,'sine');
+  if(accent && clickSound!=='kick') playDrum(curKit,'kick',t,0.5);
+}
+
+/* ---------------- transport + tap quiz ---------------- */
+let running=false, timer=null, nextTime=0, step=0, visual=[];
+let curId=PATTERNS[0].id, curChord='C', bpm=PATTERNS[0].bpm;
+const quiz={on:false, expected:[], taps:[]};
+const P=()=>PATTERNS.find(p=>p.id===curId);
+
+function stop(){
+  running=false; clearInterval(timer);
+  document.querySelectorAll('td.playhead').forEach(el=>el.classList.remove('playhead'));
+  const tz=document.getElementById('tapzone'); if(tz) tz.classList.remove('on');
+  drawStageButtons();
+}
+function start(quizMode){
+  audio(); stop();
+  quiz.on=!!quizMode; quiz.expected=[]; quiz.taps=[];
+  running=true; step=-P().meter*P().div; // one bar count-in
+  visual=[]; nextTime=ctx.currentTime+0.15;
+  timer=setInterval(schedule,25);
+  requestAnimationFrame(paint);
+  drawStageButtons();
+  if(quiz.on){ document.getElementById('tapzone').classList.add('on'); document.getElementById('quizResult').className='quiz-result'; }
+}
+function schedule(){
+  if(!running) return;
+  const p=P(), steps=p.meter*p.div, secPerStep=60/bpm/p.div, accents=p.accents||[0];
+  const quizBars=4;
+  while(nextTime < ctx.currentTime+0.12){
+    if(quiz.on && step>=steps*quizBars){ endQuiz(nextTime); return; }
+    const s=((step%steps)+steps)%steps;
+    if(s%p.div===0) clickAt(nextTime, accents.includes(s));
+    if(step>=0){
+      p.rh.filter(e=>e.s===s).forEach(e=>{
+        if(quiz.on) quiz.expected.push(nextTime);
+        else playEvent(e,'rh',nextTime,secPerStep);
+      });
+      p.lh.filter(e=>e.s===s).forEach(e=>playEvent(e,'lh',nextTime,secPerStep));
+      visual.push({time:nextTime, col:s});
+    }
+    nextTime+=secPerStep; step++;
+  }
+}
+function endQuiz(stopTime){
+  running=false; clearInterval(timer);
+  const wait=Math.max(0,(stopTime-ctx.currentTime)*1000)+300;
+  setTimeout(()=>{ stop(); scoreQuiz(); },wait);
+}
+function scoreQuiz(){
+  const WIN=0.14; // seconds of grace either side
+  const taps=quiz.taps.slice();
+  let hits=0;
+  quiz.expected.forEach(t=>{
+    let bi=-1,bd=WIN;
+    taps.forEach((tap,i)=>{ const d=Math.abs(tap-t); if(tap!==null&&d<=bd){bd=d;bi=i;} });
+    if(bi>=0){ hits++; taps[bi]=null; }
+  });
+  const extras=taps.filter(t=>t!==null).length;
+  const total=quiz.expected.length+extras;
+  const pct=total?Math.round(100*hits/total):0;
+  const p=P(), el=document.getElementById('quizResult');
+  const passed = pct>=85;
+  el.className='quiz-result '+(passed?'pass':'try');
+  el.textContent = passed
+    ? `${pct}% at ${bpm} BPM. Locked in! ${bpm>=p.bpm?'That is a full pass at target tempo.':'Now push the BPM up to '+p.bpm+' for the full pass.'}`
+    : `${pct}% at ${bpm} BPM (${hits} of ${quiz.expected.length} hits${extras?', '+extras+' extra taps':''}). Slow the BPM down, count out loud, and go again.`;
+  if(passed && bpm>=p.bpm && !prog[p.id]){ prog[p.id]=true; saveProg(); drawLevels(); drawList(); drawStage(); }
+  quiz.on=false;
+}
+function tapNow(){
+  if(!quiz.on||!running||step<0) return;
+  quiz.taps.push(ctx.currentTime);
+  playDrum('kit_linn','hihat',ctx.currentTime,0.6);
+}
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space' && quiz.on && running){ e.preventDefault(); tapNow(); }
+});
+function paint(){
+  const now=ctx?ctx.currentTime:0;
+  while(visual.length && visual[0].time<=now){
+    const v=visual.shift();
+    document.querySelectorAll('td.playhead').forEach(el=>el.classList.remove('playhead'));
+    document.querySelectorAll(`td[data-col="${v.col}"]`).forEach(el=>el.classList.add('playhead'));
+  }
+  if(running||visual.length) requestAnimationFrame(paint);
+}
+
+/* ---------------- UI ---------------- */
+const $=id=>document.getElementById(id);
+let curLvl=1;
+
+/* Levels open in order: pass every pattern in a level to unlock the next.
+   Teacher override: open the file with ?teacher=1 to unlock everything. */
+const TEACHER = new URLSearchParams(location.search).get('teacher')==='1';
+function levelUnlocked(l){
+  if(TEACHER || l<=1) return true;
+  return PATTERNS.filter(p=>p.lvl===l-1).every(p=>prog[p.id]);
+}
+function frontierLevel(){
+  let f=1;
+  while(f<LEVELS.length && levelUnlocked(f+1)) f++;
+  return f;
+}
+function levelPct(l){
+  const ps=PATTERNS.filter(p=>p.lvl===l);
+  return Math.round(100*ps.filter(p=>prog[p.id]).length/ps.length);
+}
+function meterLabel(p){
+  return p.label || (p.meter===3?'3/4':p.div===3?'12/8 feel':'4/4');
+}
+function drawLevels(){
+  $('levels').innerHTML = LEVELS.map((n,i)=>{
+    const l=i+1, pct=levelPct(l), locked=!levelUnlocked(l);
+    return `<button class="lvl ${l===curLvl?'active':''} ${locked?'locked':''}" data-l="${l}">${locked?'&#128274; ':''}${n} <span class="pct">${pct?pct+'%':''}</span></button>`;
+  }).join('');
+}
+function drawList(){
+  if(!levelUnlocked(curLvl)){ $('plist').innerHTML=''; return; }
+  $('plist').innerHTML = PATTERNS.filter(p=>p.lvl===curLvl).map(p=>`
+    <div class="pcard ${p.id===curId?'sel':''}" data-id="${p.id}">
+      ${prog[p.id]?'<span class="done-mark">&#10003;</span>':''}
+      <h3>${p.name}</h3>
+      <div class="meta">${meterLabel(p)} · suggested ${p.bpm} BPM</div>
+    </div>`).join('');
+}
+function beatLabel(p,s){
+  const beat=Math.floor(s/p.div)+1, sub=s%p.div;
+  if(sub===0) return String(beat);
+  if(p.div===2) return '&';
+  if(p.div===3) return sub===1?'&':'a';
+  return sub===1?'e':sub===2?'&':'a';
+}
+function drawStage(){
+  if(!levelUnlocked(curLvl)){
+    const f=frontierLevel(), ps=PATTERNS.filter(p=>p.lvl===f), done=ps.filter(p=>prog[p.id]).length;
+    $('stage').innerHTML=`
+      <h2>&#128274; ${LEVELS[curLvl-1]}</h2>
+      <div class="meta">One groove at a time. That is the whole method.</div>
+      <div class="tip"><b>This level is still locked.</b> Finish <b>${LEVELS[f-1]}</b> to keep climbing; you have passed ${done} of ${ps.length} there. The Tap Quiz is the fastest way to prove a pattern.</div>
+      <div class="controls"><button class="btn" id="backLvl">Take me to my level</button></div>`;
+    $('backLvl').onclick=()=>{
+      curLvl=f;
+      const first=PATTERNS.find(p=>p.lvl===f && !prog[p.id]) || PATTERNS.find(p=>p.lvl===f);
+      stop(); curId=first.id; bpm=first.bpm;
+      drawLevels(); drawList(); drawStage();
+    };
+    return;
+  }
+  const p=P(), steps=p.meter*p.div;
+  const head=Array.from({length:steps},(_,s)=>`<th class="${s%p.div===0?'beat':''}">${beatLabel(p,s)}</th>`).join('');
+  const row=(hand,label)=>{
+    const cells=Array.from({length:steps},(_,s)=>{
+      const ev=p[hand].find(e=>e.s===s);
+      const n=ev?(ev.n==='C'?'&#9635;':ev.n):'';
+      return `<td data-col="${s}"><div class="cell ${ev?'hit '+hand:''}"><div class="n">${n}</div></div></td>`;
+    }).join('');
+    return `<tr><td class="lbl">${label}</td>${cells}</tr>`;
+  };
+  $('stage').innerHTML=`
+    <h2>${p.name}</h2>
+    <div class="meta">Level ${p.lvl}: ${LEVELS[p.lvl-1].split('· ')[1]} · ${meterLabel(p)} time</div>
+    <div class="gridwrap"><table class="grid">
+      <tr><th></th>${head}</tr>
+      ${row('rh','Right hand')}
+      ${row('lh','Left hand')}
+    </table></div>
+    <div class="legend">
+      <span><span class="sw rh"></span>right hand</span>
+      <span><span class="sw lh"></span>left hand</span>
+      <span>&#9635; = play the whole chord</span>
+      <span>R, 3, 5, 8 = one note: <b>R</b>oot, <b>3</b>rd, <b>5</b>th, <b>8</b> = root an octave up</span>
+    </div>
+    <div class="tip"><b>How to practice:</b> ${p.tip}</div>
+    <div class="quiz-result" id="quizResult"></div>
+    <div class="controls">
+      <button class="btn gold" id="goBtn"></button>
+      <button class="btn" id="quizBtn">&#127919; Tap Quiz</button>
+      <div class="bpm-box">
+        <span class="bpm-num" id="bpmNum">${bpm}</span>
+        <input type="range" id="bpmSlider" min="40" max="200" value="${bpm}">
+      </div>
+      <div class="ctl"><label>Sound</label><select id="instSel">
+        <option value="piano" ${curInst==='piano'?'selected':''}>Piano</option>
+        <option value="rhodes" ${curInst==='rhodes'?'selected':''}>Rhodes '78</option>
+        <option value="wurly" ${curInst==='wurly'?'selected':''}>Wurly EP</option>
+        <option value="strings" ${curInst==='strings'?'selected':''}>Strings</option>
+      </select></div>
+      <div class="ctl"><label>Click</label><select id="clickSel">
+        <option value="hat" ${clickSound==='hat'?'selected':''}>Hi-hat</option>
+        <option value="cr78" ${clickSound==='cr78'?'selected':''}>CR-78 tick</option>
+        <option value="kick" ${clickSound==='kick'?'selected':''}>Kick</option>
+        <option value="beep" ${clickSound==='beep'?'selected':''}>Beep</option>
+      </select></div>
+      <div class="ctl"><label>Chord</label><select id="chordSel">${Object.keys(CHORDS).map(c=>`<option ${c===curChord?'selected':''}>${c}</option>`).join('')}</select></div>
+    </div>
+    <button class="tapzone" id="tapzone">TAP THE RIGHT-HAND PATTERN (or press Space)</button>
+    <label class="canplay">
+      <input type="checkbox" id="doneChk" ${prog[p.id]?'checked':''}>
+      Passed: steady at ${p.bpm} BPM (Tap Quiz can check this box for you)
+    </label>`;
+  drawStageButtons();
+  $('goBtn').onclick=()=>running?stop():start(false);
+  $('quizBtn').onclick=()=>{ if(running){stop();} else start(true); };
+  $('bpmSlider').oninput=e=>{bpm=+e.target.value;$('bpmNum').textContent=bpm;};
+  $('instSel').onchange=e=>{curInst=e.target.value; if(ctx)preloadBank(curInst);};
+  $('clickSel').onchange=e=>clickSound=e.target.value;
+  $('chordSel').onchange=e=>curChord=e.target.value;
+  $('tapzone').addEventListener('pointerdown',e=>{e.preventDefault();tapNow();});
+  $('doneChk').onchange=e=>{prog[p.id]=e.target.checked;if(!e.target.checked)delete prog[p.id];saveProg();drawLevels();drawList();};
+}
+function drawStageButtons(){
+  const b=$('goBtn'); if(b) b.innerHTML=running&&!quiz.on?'&#9632; Stop':'&#9654; Play';
+  const q=$('quizBtn'); if(q) q.innerHTML=running&&quiz.on?'&#9632; Stop quiz':'&#127919; Tap Quiz';
+}
+
+$('levels').addEventListener('click',e=>{
+  const b=e.target.closest('.lvl'); if(!b) return;
+  curLvl=+b.dataset.l;
+  if(levelUnlocked(curLvl)){
+    const first=PATTERNS.find(p=>p.lvl===curLvl);
+    if(P().lvl!==curLvl){ stop(); curId=first.id; bpm=first.bpm; }
+  } else stop();
+  drawLevels(); drawList(); drawStage();
+});
+$('plist').addEventListener('click',e=>{
+  const c=e.target.closest('.pcard'); if(!c) return;
+  stop(); curId=c.dataset.id; bpm=P().bpm;
+  drawList(); drawStage();
+});
+
+drawLevels(); drawList(); drawStage();
+
+/* ---------------- first-run tutorial ---------------- */
+const TUT=[
+ {h:'Welcome to Rhythm Track',
+  p:'<p>This is a ladder of piano accompaniment rhythms, from total beginner to pro. Each card is one groove you learn with both hands.</p><p>Levels open in order: pass every pattern in a level to unlock the next one. You can see the whole ladder, but you climb it one rung at a time.</p>'},
+ {h:'How to read the grid',
+  p:'<p>Each column is a slice of the bar; the numbers on top (1 & 2 &) are how you count it.</p><p><span class="sw rh"></span><b>Top row = right hand</b>, <span class="sw lh"></span><b>bottom row = left hand</b>.</p><p>A filled box means play there: &#9635; means the whole chord, and R, 3, 5, or 8 mean one single note (Root, 3rd, 5th, or the root an octave up).</p>'},
+ {h:'How to practice',
+  p:'<p>Hit <b>Play</b>: one bar of count-in clicks, then the pattern loops so you can join in on a real keyboard or tap along.</p><p>Too fast? Drag the BPM down until it feels easy, then creep it back up. You can change the click sound, the instrument, and the chord it plays.</p>'},
+ {h:'Prove it with the Tap Quiz',
+  p:'<p>Press <b>Tap Quiz</b> and tap the right-hand rhythm for 4 bars, on the space bar or the big green button.</p><p>Score 85% or better at the suggested BPM and the pattern checks itself off. That is how you climb the ladder. Reopen this guide anytime with the ? button.</p>'}
+];
+let tutIdx=0;
+function drawTut(){
+  $('tutH').textContent=TUT[tutIdx].h;
+  $('tutP').innerHTML=TUT[tutIdx].p;
+  $('tutDots').textContent=(tutIdx+1)+' of '+TUT.length;
+  $('tutBack').style.visibility=tutIdx?'visible':'hidden';
+  $('tutNext').textContent=tutIdx===TUT.length-1?'Let’s go':'Next';
+}
+function openTut(){ tutIdx=0; drawTut(); $('tutOverlay').classList.remove('hidden'); }
+function closeTut(){ $('tutOverlay').classList.add('hidden'); localStorage.setItem('tms-rt-tut-v1','1'); }
+$('helpBtn').onclick=openTut;
+$('tutBack').onclick=()=>{ if(tutIdx>0){tutIdx--;drawTut();} };
+$('tutNext').onclick=()=>{ tutIdx===TUT.length-1?closeTut():(tutIdx++,drawTut()); };
+$('tutOverlay').addEventListener('click',e=>{ if(e.target===$('tutOverlay')) closeTut(); });
+if(!localStorage.getItem('tms-rt-tut-v1')) openTut();
+</script>
+
+<!-- Journey streak chip (OPUS-33 P1): any Lab app counts toward the streak. -->
+<script src="journey.js"></script>
+<script src="journey-ui.js"></script>
+<script>
+JourneyUI.mount();
+setInterval(function () {
+  if (document.visibilityState === 'visible') {
+    Journey.recordMinutes(1);
+    JourneyUI.refresh();
+  }
+}, 60000);
+</script>
+</body>
+</html>
