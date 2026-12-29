@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Play Well Journey | Thomas Music Studio</title>
+
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#2A7F7B;--teal-dark:#164E4B;--teal-light:#DCEBE9;--marigold:#F4A93C;--clay:#C75D4A;--ivory:#FBF6EC;--sand:#F2E4CA;--charcoal:#252421;--mid:#6B6965;--line:rgba(37,36,33,.1);--shadow:0 22px 60px rgba(37,36,33,.11)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
+body{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;color:var(--charcoal);background:var(--ivory);line-height:1.6;overflow-x:hidden}
+a{color:inherit}.shell{max-width:1120px;margin:0 auto;padding:32px 28px 70px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--teal-dark),var(--teal));color:#fff;border-radius:32px;padding:42px 44px;margin-bottom:24px;box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:-70px;top:-130px;background:rgba(244,169,60,.22)}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:140px;bottom:-135px;background:rgba(255,255,255,.08)}
+.hero-top,.hero-main{position:relative;z-index:1}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:38px}.brand{font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.status{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid rgba(255,255,255,.22);border-radius:99px;background:rgba(255,255,255,.1);font-size:12px;font-weight:700}.status i{width:8px;height:8px;border-radius:50%;background:var(--marigold);box-shadow:0 0 0 5px rgba(244,169,60,.15)}
+.brand{display:flex;align-items:center;gap:12px}.brand-logo{width:58px;height:58px;border-radius:50%;display:block;box-shadow:0 8px 24px rgba(0,0,0,.18)}.brand-copy{display:flex;flex-direction:column;line-height:1.12}.brand-name{font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.brand-tag{margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.58)}.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.62);margin-bottom:10px}.hero h1{font-size:clamp(38px,6vw,70px);line-height:.98;letter-spacing:-.06em;max-width:760px}.hero h1 em{font-style:normal;color:#FFD18B}.hero-copy{max-width:650px;margin-top:18px;font-size:17px;color:rgba(255,255,255,.78)}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px}.stack{display:flex;flex-direction:column;gap:24px}.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:0 14px 40px rgba(37,36,33,.055)}
+.card-label{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:var(--teal);font-weight:800;margin-bottom:13px}.card h2{font-size:clamp(23px,3vw,32px);line-height:1.15;letter-spacing:-.04em;margin-bottom:10px}.card p{color:var(--mid)}
+.focus{border-left:7px solid var(--marigold)}.why{margin-top:18px;background:var(--sand);border-radius:15px;padding:15px 17px;color:var(--charcoal);font-size:14px}.why strong{color:var(--teal-dark)}
+.practice-list{margin-top:8px}.practice{display:grid;grid-template-columns:38px 1fr;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}.practice:last-child{border-bottom:0;padding-bottom:0}.num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--teal-light);color:var(--teal-dark);font-weight:800}.practice h3{font-size:16px;margin-bottom:3px}.practice p{font-size:14px}
+.check{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;user-select:none}.check input{position:absolute;opacity:0}.box{width:25px;height:25px;flex:none;border:2px solid var(--teal);border-radius:8px;color:transparent;display:grid;place-items:center;font-size:14px;font-weight:900;transition:.18s}.check input:checked+.box{background:var(--teal);color:#fff;transform:scale(1.05)}.check input:checked~span:last-child{text-decoration:line-through;color:#92908c}.progress{height:8px;background:var(--teal-light);border-radius:99px;overflow:hidden;margin-top:15px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--marigold));transition:width .3s}.cheer{min-height:21px;margin-top:9px;font-size:13px;font-weight:700;color:var(--teal-dark)!important}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;border-radius:99px;padding:13px 18px;text-decoration:none;font-weight:800;font-size:14px;transition:transform .18s,box-shadow .18s}.btn:hover{transform:translateY(-2px)}.btn-primary{background:var(--clay);color:#fff;box-shadow:0 12px 26px rgba(199,93,74,.22)}.btn-secondary{background:var(--teal-light);color:var(--teal-dark)}.btn-disabled{background:#f2f0ec;color:#8a8883;cursor:not-allowed}.btn-disabled:hover{transform:none}
+.video-empty{margin-top:17px;border:2px dashed rgba(42,127,123,.26);border-radius:18px;padding:26px;text-align:center;background:linear-gradient(145deg,#fff,var(--teal-light))}.video-empty .icon{font-size:32px;margin-bottom:8px}.video-empty strong{display:block;margin-bottom:4px}.video-empty span{font-size:13px;color:var(--mid)}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}.tool{border:1px solid var(--line);border-radius:17px;padding:18px;text-decoration:none;background:var(--ivory);transition:.18s}.tool:hover{border-color:var(--teal);transform:translateY(-2px)}.tool b{display:block;margin:6px 0 3px}.tool span{font-size:13px;color:var(--mid)}
+.note{background:var(--sand)}.note blockquote{font-size:16px;font-style:italic;color:var(--charcoal)}.note cite{display:block;margin-top:11px;font-style:normal;font-weight:800;color:var(--teal-dark)}
+.privacy{display:flex;align-items:flex-start;gap:12px;margin:24px 2px 0;padding:17px 19px;border-radius:16px;background:rgba(42,127,123,.08);color:var(--teal-dark);font-size:13px}.privacy b{display:block;margin-bottom:2px}.foot{text-align:center;margin-top:28px;font-size:13px;color:var(--mid)}.foot a{color:var(--teal-dark);font-weight:700}
+.hero,.card{opacity:0;transform:translateY(12px);animation:rise .65s ease forwards}.card:nth-child(1){animation-delay:.08s}.card:nth-child(2){animation-delay:.16s}.card:nth-child(3){animation-delay:.24s}@keyframes rise{to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.hero,.card{animation:none;opacity:1;transform:none}}
+@media(max-width:780px){.shell{padding:18px 15px 48px}.hero{padding:29px 24px;border-radius:23px}.hero-top{align-items:flex-start;margin-bottom:30px}.grid{grid-template-columns:1fr}.card{padding:24px;border-radius:21px}.actions,.tools{grid-template-columns:1fr}.status{font-size:10px}.hero-copy{font-size:15px}}
+.yp-week{margin:-4px 0 6px;font-size:13px;font-weight:800;color:var(--teal-dark)!important}.yp-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}.yp-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:17px;background:var(--ivory);text-decoration:none;transition:.18s}a.yp-item:hover{border-color:var(--teal);transform:translateY(-2px)}.yp-track{grid-template-columns:40px minmax(0,1fr)}.yp-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--teal-light);font-size:19px}.yp-body b{display:block;font-size:15px;line-height:1.3}.yp-detail{display:block;margin-top:1px;font-size:13px;font-weight:700;color:var(--teal-dark)}.yp-note{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--mid)}.yp-body audio{display:block;width:100%;height:36px;margin-top:8px}.yp-go{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);white-space:nowrap}.yp-item.is-passed .yp-go{color:var(--teal)}.yp-item.is-passed .yp-icon{background:var(--teal);color:#fff}.yp-sub{margin-top:22px;font-size:16px;letter-spacing:-.01em}
+.yp-empty{margin-top:14px;border:2px dashed rgba(42,127,123,.26);border-radius:17px;padding:18px;text-align:center;background:linear-gradient(145deg,#fff,var(--teal-light))}.yp-empty strong{display:block;margin-bottom:3px}.yp-empty span{font-size:13px;color:var(--mid)}
+.yp-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.yp-progress[hidden]{display:none}.yp-stat{background:var(--sand);border-radius:15px;padding:12px 14px}.yp-stat b{display:block;font-size:24px;line-height:1.1;color:var(--teal-dark)}.yp-stat>span{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:var(--mid)}.yp-quiet{margin-top:14px;font-size:13px;font-weight:700;color:var(--teal-dark)!important}.yp-quiet[hidden]{display:none}
+.yp-room{margin-bottom:24px;background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}.yp-room[hidden]{display:none}.yp-room-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 22px;background:linear-gradient(135deg,var(--teal-dark),var(--teal));color:#fff}.yp-room-bar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;letter-spacing:.02em}.yp-close{flex:none;border:0;border-radius:99px;padding:9px 18px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.yp-close:hover{background:rgba(255,255,255,.26)}.yp-room iframe{display:block;width:100%;height:760px;border:0;background:var(--ivory)}.yp-room-foot{padding:10px 20px;font-size:12px;color:var(--mid)}
+@media(max-width:780px){.yp-room{border-radius:21px;margin-bottom:18px}.yp-room iframe{height:640px}.yp-room-bar{padding-left:16px}}@media(max-width:360px){.yp-item{grid-template-columns:32px minmax(0,1fr) auto;gap:10px;padding:12px}.yp-track{grid-template-columns:32px minmax(0,1fr)}.yp-icon{width:32px;height:32px;font-size:16px}.yp-progress{gap:8px}.yp-stat{padding:10px 11px}}
+.sheet{border-left:7px solid var(--teal)}.sheet-date{font-size:13px;margin-bottom:14px}.sheet-plan{display:grid;gap:10px;margin:14px 0 18px}.sheet-plan>div{background:var(--sand);border-radius:15px;padding:13px 16px;color:var(--charcoal);font-size:15px}.sheet-plan span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-dark);font-weight:800;margin-bottom:3px}.sheet-small{border:2px solid var(--marigold);border-radius:18px;padding:16px 18px}.sheet-small-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--teal-dark);margin-bottom:6px}.sheet-small h3{font-size:21px;margin-bottom:6px}.sheet-print{margin-top:18px;border:0;background:var(--teal);color:#fff;font:inherit;font-weight:700;padding:12px 20px;border-radius:999px;cursor:pointer}
+@media print{body{background:#fff}.hero,.card:not(.sheet),.yp-room,.no-print{display:none!important}.grid{display:block}.card.sheet{box-shadow:none;border:1px solid #999;opacity:1;transform:none;animation:none;page-break-inside:avoid}.sheet-small{border-color:#000}}
+.sheet-chart{margin-top:16px}.sheet-chords{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.sheet-chords div{border:1.5px solid var(--line);border-radius:12px;text-align:center;padding:10px 2px}.sheet-chords b{display:block;font-size:19px;color:var(--charcoal)}.sheet-chords i{font-size:11px;color:var(--mid);font-style:normal}.sheet-chart p{font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<!-- GENERATED FILE - DO NOT EDIT BY HAND. Built 2026-12-29 by website/journey/build.mjs --hosted. -->
+
+
+<main class="shell">
+  <section class="hero">
+    <div class="hero-top">
+      <a class="brand" href="https://www.lilburnpianolessons.com/" target="_top" style="text-decoration:none" aria-label="Back to Thomas Music Studio home">
+        <img class="brand-logo" src="data:application/octet-stream;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAYAAAA5ZDbSAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAC3ZSURBVHhe7V0HeBXV1o3/E7ER0ggkENJI741ACKF3KYp0FZHee5UOgg/s5aEPRXyI2AAFUSwoKvaOBVERC4rKo4MCZmb939pnzty5NzdwIQEij/1965t7b2bOnDnr7H322WefiZ9pmt+ZprnHNAhjj/5s8LvJoyGfDZNHQ85RR/03Ddc1zr+ZpirT/Tzrs/V7ibKse7nO9bxXSfA+9mddDynfBbtubvVR5cuzuz2zrpfr2UuD3V6Ocpx11m3m/hzu5+jP6lyrrBLtYJXHNrXO0feXejva3nqO7/wMwzyE83JOimmaB/3ItvXlPM4hUAzD2P23JNjw8ttxYRglfzvH8bcm+DxODAfB5nmCz0HYBNPbOk9wOaKCDAfnTfQ5Du8Ee/Q+o7x6Y3mVcx4+w2Wiz4/B5yS8a/D/GsrZspSbxdMoQ3nnCT7HUbqJLkOvqQgoq3iW93eFPItheiH4bwZv8ueff+KXnb9i8+df4rU33sa69S/jyVVrseKJ1Xj08VV4/KlnsGbdi9jw6hv48KPN+OHHHThw8KBnMSKe9/u7QOr+dyXYk4Bvtn2Htc+9iH/edg8GDBuH9ldfiwbN2iOzXjOk5zVGam4jJGc3dAN/S6/bGDkNWqCweQe0u6oX+gwcgVnzbsWTq9bgiy+/wpEjR9zuBS91qaig/K0iWU5hw7/x5juYt/AOXNWjD7ILmiMhowDxGfWRklOEjHpN5be8hi1Rr1Fr1GvURpDfqDXy+bkx0Rb1m7SVz3UbtkJuYUtk1W+G1Nwi6QB5DVuhY9femDl3IV7asBH79x9wq4Nn/SoaKAY1uKIT7JQvtmzF/FvuROuO3YXMmJQ8JOcUIqugGXILWwihJIYgaXWLHJDfWiK/iCRr0hXBugPoTqA6QBvRbnYYomX7rqLdH32y2a1OnvWtKKBUaA12yuub3ka/IaORlF2I2glZSMpqINqWXWChQXPkNGguJPN7Rr0mSMtrhKSsQukIddLqoU5aPuLT6yMho751LEBiZgOl8flNlMYXtrQ03CLeAZabmNUAmfWaou/g0Xhpw2tudfSs/9kGxbsXXQGgZdNb7+KavkNEU6OSckRbOW6SwMx6TZBVv6kgOaehEMjzaGKLWnRA5543YNiYyZh500Lcee+/seThR7Hs0SfxyIqnsPSRx3DPfUtw0z/vwNhJM3Ft32Fo2b4bchu2FNKJzPpNlUkvao26ltYTtAYpuUVCds/rB+HlV16vkCRLfcTJqkCLDVq2//Ajho+ZjOjkXCE2Nbch0vKKhLzUvCKk5zcWbY5MzBbtbNquM0ZPmIZlK57Ex59+hv/u3iPTvZOR/QcO4suvvsbKp5/FtNn/RKduvZFWtzHiMwpEa0kyyc0jZChoieTsQukMQ0ZOxNavv7XL8nyuswFKhTLRWpY8vBzpdRshPDZNNJbkaqTkNkRMah4i4jPRsEV7TJ9zszhbhw4dtq/3FM/7eALwPtU6evQoPvjoUyy8418y5idkFiAlp6E4YwotbMSl10dWQXP8698P2c/ieZ8zDUqFWC7U7fvzz7+gd/+hqBGdgrj0fCEzJadQGpWfo5NzUCsuAx27XofHnlyNvXv3Oego//o75fDhw3hm7fPoft0AGb/pZecUtHAb+9PzmyAyMQfX9BmCbd99f9rq5SsoZ30M1rLx9U3Ia9jC1loNEhuXXk9Ib3tld6x97gWOK2e88Vw3BNaue0Hm2dFJufY8mkTT6SNiU+uKhq97/qUzXk8nKGUmuCwTfy0PLn0EUYnZoqEkNSm7gYxt/EzC6UwtfmgZjh3766w2GKGF8/B77nsQGflNpQPSPHOcJkgyvfeYlLq4697FZ63OlDITfKrQMmf+LQiLSZOpTHJ2A5vc+Ix6qB6VjOsHDMP3P/x41hqpNGhhtOvqXn0RkZAtDpny7ptKoIXfIxKyMGnqHFllOtP1p5wVgq0nxbjJM1AtMknmtBxntdZSkyMTs3Dv/Q/aDelZRkUB5dixY5g97xZEJmTLM3BOTdNNTz+tbiPUrJOOwSMm4OjRY2f0WWyCz6QXrWXkuCkIqZ0oWmub5ZxCRMRnIK1uEV7Z+IZ9rmcZFQ1anlj5jFgiOmEkmeRyNkCia9bJQP+hY6QznKlnopxRgrVMmjYH1WpTcwtss0wNDq+ThgZN2+Krrd+oE2WIL1mOE+W+wH6K0PLaG2+JeY5Nzbc1ODVPkVwrLhPDR0+yz/cso7xBOWMmWsutd/7LJpfE0jzTrIXXSUfTNlfipx0/n5GH19Di+bvn30sVL+d/8NEnosF1UvMlXEqCeaTZDo9Nx/TZ/3RcXvKepwLPjs56Uc5YRgflyVXPoEZMKhIyLYcqS2lvzbh0FLW4Ar/8srNcH5o4GSnt2iNHjuKvv/46YXnO6z748BOZK8el5UvkjdM9HawJj0nDAw8tc7vmdIByRgimfLL5c5kf1kmrKyFGPeZGJmVLEP+77Sow4O1aX8XbtYxwff3NNnz0yWfYsPENCUMuWbYCt961CNNm34yhoyeKA7RlqwozOq/9cstW9Lh+ENp3uQ4du/WW2Ha36wbgmhuG4IZBozB45ATBjLkL8Ouvv5W4/tXXNiE2pa4sbuhgDUOtiZkFiE7Kwaa33vFa7/KClF3mWPQJxkDK/gMH0KT1lbIKpB0qgosDsal5+ODDj70+qFOOHD2KPXv3SubF5s++xFvvvIfnXngZyx9bibsXPYA3337PrQwKO1WjVp3ENHIxguFEWZBIrStjJD9Tw2g26QDZYl2/4LZ7EBabLuaVBHFxgeFKDc5/ubhRPSpFOonrclcdlj/2lDhYtFgSmbPAGDvXqX/f9V+3a8oTlNOqwToEOX7KTGkEhh3Fa85ugMSsAlSPSsLjT67y+oCUX3/7XRYQOM9s17kXGrboKFEjpQUNZIyLTs4T54XBhR9+/Mkui8K1WzYux0M6PjrSxGVBWg31valYlPZX97IjZPr6B5YuR3RyXTuAoaDnuU2kXK44cb7L9WjW1/ks+vmnzpqP6tEpUm+uQmlNDotJxaDh49RJXtqgrKCcXoIBvPjyqxI/VgEMZZapDQxikHhvD6c1aPrcBQipnSTaInPl3CLRRmfEiA0sGppdiM+/2KILk8OUGfMQk5xnk6KWFhWxUgYJqtdE6tO83dU4eFBtk3bVfaNEo1zBC0WqPjL2rOe8UUm5WPPsCyWfxRrDr+jcC7UTshXJnPPnNJQ2YZBn9TPrSlxXHqCctsUGChusYfP2Yo5IADWFJNNUN2ndyV4B8nYtD5179hVypVEtMkiSkGOtA/MzG41LeDt2/GKXR5kwdY5ouBAicGmiLpPg9Vzn3bnTNY5SOAbzb5zL8t6KVBXA0J85DaIJJ3kjx90o11F1PZ9ny1dfy9jL8VgCOlbEjiY+t0EL7N4tFJRoi7JAyivzGOwF2jQtvP0e1IhOFc9RPxR7be2EzOM6GBSu5xY0vUJprdWgQrIQ7SKZR5bNBX7P1aXRk2YoDbTJVMRS87T2kXg9jaEzpuskdfjvHtRv0k60TZdBbaVJ1kdey07AAEeDZle4WQFXe6jy7r3vQWkPPVQpX6QQoZHJmD775hLXlRWU0zIPpjB+TLPKmLJ4kJYXyVWhSVNnH/dhKMx7YsBeQn5W2C+D2sN4r4Mc/s7GbdOpux0l0h1sxLiptol1EitaaJUpROU1EofrnXc/sOtFKS42ZNWI5et6kFSeL7CCGHps5VIhAx3eno3CqdYVV/WSJAXtaLKNlLOWawd4PK89VVDKnWAtk6bPFTKlt1qQVZf6TfGbhzPiCQrzltlgJRpWE+4giNOvq3vdYN9by5BRk8RbdhHsutbWQossDhvPWst7znoMHD4eUcm59nmc0+qsEiFX5rjKcaI3Pnv+rW5leD7XxtffRK06GeKR6+kiwbYaMXZKqdeeCiinheDt3/8gXjK1V68Oacfq7kVq+czzOs8y6AHLCo3WFisipMypu5nkGN938Ci5zpmd0W/oWCtkyLiwk1QFTTAJo7f98PLH3epGmbvgdtSKz5IcakWkywuWz5bDxA5MLWzVoZtoqrMcZ3kU5l7zfppgks0EBy6ylKcWU8qVYN220+cskCmAc5yhluU3aoV9+/cf9wG0XNd/uBCnSdXQjezUoNqJ2Rg1YZp9rZY+A0eJidYk6o4i1+daHcX6znXnW+64V65z1oUJerXisuQcEqmHGv1dkaRAh5B1/uTTz9zK8Xy+Dz/6RKwTHS4qAgmmA1atdqI9s/C87lRAKelFGyVP9BWU3Xv2SHYDe6Qda84pFO29/a5FJ6w85fAff6BRy04qiV3IsMi0tEdpjNaihqINM29aYJet5Zq+Q8WL1lqmpyhOknSnqRmbjgk3znKrH+W1TW/LFEjNAJSmao3lb4lWBxaSsgpk+fPOe+4v9Tm1XNd3qJh0RTADJyrHm+3FLTelXX8ykDLKcx5MeXj5ExJvtmPNlqOVltfQbRpTGihbv9kmDhYbzmkWBRZZmiR+ZkPd9S+X6dfS7bqBNsHe4SI8Ij7LYeZd5Xzz7XdyD5KgrRHrpgi1YD1rYmZ9mfN37tHHrRxPUDa8+jrCYtOEWCFZomP1EVwrAYsWLy312pOBlKF2NpSdYC1devV1eYnWYgLN3/Cxk32qNGX9S6/KvNJJhnbUhFyLbK3JbCjmOevytXTu0VdMtJNIKcuxP0lppkq/varH9fa1upwDBw7K9IdedqKtsUpbbfOqCWKCfWqeWK/t36ssFM/n0+X+dewvNG/XWVKV2DF4PS0WkwOu6NxTVodKu95XUMotkkVhXjDHIaeHyIevFZcue3t8uQflrkUPILxOhotIvThhZXxoE6kIaiCNwoxHXb4+duhynUWwRa6QSg1k51OaqOvI3Oumba6SqJOzHErnnn3k705TzFCpflYVo64vloqx7eCIeMnPPt7zUm6/+z5Ui0xWOy0y6gm4GMOkh083f37c630BpdycLMp9DzwsE3kdhqOZpmdZ0LQtDh0qGQDwhJbhY6dIfFlrqDKBBfa4Z8Nq7IiETJl+6PLlwYoNtL2yp5uJ1tcoYgqQmK0dHDX+5RQ0wy5H8F87jcw+Ea9XznUtOCizqjRXyE1XCxj0N/oMHG4/j+dz6joyUsb7ktT4dG6rYQepi8CadXCbD/7KiUApF4K19O4/XBLSldlzmefRE6b6VFmrQrKwQGJ0eFOP5W6wphdsYHYivSFMl8OpSssO3awwqfbmVYegtpEUTbRaGcoXkvTuBGed6F1zsUSPk25waJ8iuC6ikrKRUbfRccOP+nduWWXn4bVyfWpd6SBXdXcfLk4FlHJJ2aHs3r1XdvSJ92xpFrWOaTgrn17rU0UpXJFhCirHI62ptlmUMl0k83c916YzpO9BOXrkKJq1vdr2TPVUxIZFsBBtkUTT+M6777vVlfLU6rVimfS54hh5kOskmFNCTnmeW+8eOHF7VqvsOTffiuCIBNF8jt9cPqU/wE7pucZ8sqCUmwZzPVaNUy5N4QPTrG77brtPFaW898HHor0yjrsRoxyRJCdJmQXSoJn1GmOnY2pB+cOaasXaBLtfp8vUmkiCakQnY936F93qSnn/w4/l2XiOk2SbXJpWgYvgoFrxGDd5ulzvufjgLPuFl15BaFSyXEftJcGsc2hkEl5+Re1e9LzOV1DKrMF6nLr/wf/IdMWeH2YVSE9s2aGrz5mElOWPr5QlNDdN1QQ7vFWFeoiRhfNW2O8IoFAOHjqEwubtFcF6GuMkWT47iErPR0hEApYue9StrpSff9kpYU4Sp0h211onNEnMMSto0gZ//qneEOD5rLrsHTt+lk7MoUTITc2TvVcB4XXECSvtWl9AKZMXrRLOpByMmThDOUbW+MsG5PRl4PCx6gQfyqdwqyejYJoIN4I9xj42NMe7Jq072q9a0OXwfRtcjbI12FGGXZalfQr0fhNkBcxZV8qxo8fQrF1n6bAurXWQSu3TIMEpeUIYh6c333631GenFBcXo8UVV8tMwyY4JU8628BhVtv5kF3qDXJpmTXYEuYrca+OnZKT1UCchZsW3F7qA3orp9cNg8VR0xqmTbMbuRY5RK14bka7xr5el8XXLXCNl/Fd0Xq7U7jGTu1YCVlp+QipnYCJU0tGs6RefQaLw1hCY4VUTUyuaB8J4o6GiwLCsfqZ0v0PLdzYzrZS5l2VxU7eukNX+zzPa32BXCcEl2E9mMKFe5pDVlAIthwsVvo/HgH80kBhiJJbQqNTct3GRkWmRarDuWEDsyGu7TtYt5VdFteGuX+XmuScyrhMq4Iuh3UPjUpC38Ej3cuyyps8fa6EIbWmskPwSFJjSawF1qdqWCySsupj9ryFsivR81k9n5tWKyQi0dVZ2EHiM5Bd0PSEsfvjQa4rD4J/2vGLrNWy8VUgQWlczdg0rDuOJ+lZDj1hmbKk5bsRHJ+R7xj3OF+kxqmGJimDR453uwdl1393S94VG91JLK9300KHeQ2LSSlpDazyFj/0iIQRhVy5Vl3D8kkKCaFj1bB5O9y96N+20+eslzdQFi1+GMERiSrr1BrDuXWHR18dVG+glN3JAiQXiuOYTGM4/loac6LMDc9yGO1iVEqbXycpKhBgkesY9xg1mjJ9rts9KFxzZqejiY5z01xqnyLJaRKJmnXS0LD5FbLx27M8ervVZDpjESwRp0x7H1VuYXOsfuZZmZ5p8XzGErDO415ndh5VD3Yavq4iGzVjU/HRx5/6VpYXUMrkZOlC3nnvAzGFaq5qRXoy6svDv//BRz5VkHLv/UtkymCT6uHMuMY9FzlBNeO8Okb0fDlcRCWr6Y3TFGs4yaU3Ti3klGv37t0lyvvm220yBtNxYooN91XlF7VEUnaBZEy279xTzvPlWaVMHrluXHwEq9Y8JyZa6uIw98w6dUboThaUctHgjW+8JasxrumHWuwnwdzGcaKytRkcOf5GaSxvBLtprpVATwTWjMO/lzzsdg/Kjz/tkLqw42mC3chNcSeXda2dmCXm9tttrqCJXT/TxPyFdyI9rwg9eg+QXRp05Lh+yzGX9eU9T/SsNtj47z8O7N2Kles2yPiuidUOW0hE/HGDJScCpVw0mOmlXCbTiwIq9KemML5osHWCpJbSK3bTOE+CLVJsE10rXhrbjRDmhH3/o5h5EufSWNcYpxuTYCfQprZ6ZKLXBXstdJqcwp0SQbUSRKOfXvuc/Ob5fCXAcw7+F8ZtDQHjDzy0/CkE1Yy3ySVYn8DwOlhVhpRaihXJKhvBL7y8UaYFOsghzlF6PZ/HYArjtszX4pYOF7nKW3WOmU7zygapFpmIl15xX6mifPvtd6iTpsYypyl2mkBFbo6MpZx3XhxUC41btseBA+qNdt7qqUV/Z3Ih6+tfI0b2O3u7zg38Oxv+8UEwbq8v5998690IDI+TsVc/lyaYHeiEZZYCSplDlZRXNm6SFBQdotRzWI5Zzz5XMhncE5RPP/sckQnKRGoyxSHyDCSIiVZEsRHo+b79jmvbivZcuPM+MiET0U6CU1yay3KY6MaQINN6e1w/QPLFnCFPzx17ntDnMVDhXyMWzdpeeeJ1XDb6F+thjPCD+bxKz+ErmBi7dlmWHMQk54h1WvOsaxn0ZEEp3UR7fi8FlDfeegdRJNgOL7rmwXwlUomyvZRB80ZtdDpRpUETRe2MSMjA559/6XYPCsdRdjBGiDh8UEMZ/qsRkyKWgR3jur5DJLNCLxFq8axfadCdafyUGagaVkc6HJ2xUsvg77t/hDEnBsaYSsD2t+W3tlf2kKgfNVgITlYEcwxe/9KG0ss7ASilE+wjKAzGy6qNXia0NLh6dDLm3lx6GqmzjHkL7rBWVTw01WPMdY6fTA2ilv/++y63e8iDFRuYcONM0XTGhPsNHoV7Fi3G2MkzhPjgWnFYu269nKvFs16+gMLOSS84ICwWKx5f6b0s/nb0D5j3NIY57gIYC3MBsxg///ZfcUqZtmsPHfLyt2zxB3wZ4koDpVwIprZwYZ7OlQ50cBxmQ/YfOlq3X4lrnWXMmX8bLg6KkL3CnI/yWppQaqAegzmN4bjEjhAamShaeMsd7lMkZ5kUmlyuLGl57Y03xRxSOxb9e4nXa08GFG56Y+erUj0ao8Z5yW2W74C5vDeMCZVgjLsIxksqSXDd8y+Kk8bonafDRx+GQ02J8nwEpVymSYwaMSxIx0oH9kmwpMG0vQpHjrOiosvgzv7u1/ZD/cat0bh1R7Tq0BUdu16LopYd5KHpXTdu1RH33v8AVq9Zh9c3veXYU+y9bG/CZc1a8ZmSNeGLdTkRKBx3W7bvIkNAo5Yd7Nc9yTk88pwnhsKYWBnm9BAY02vC3KveZEDHLNDyoDW5dDTZmZOy68t8/lTraNWt7E6WZE+076oC+3pJz8qSIL7a+vUJK6mFb2rXieMUvuiTjhDnu7feqfKWPcWzrNJAYdSNHY8BkknTSm6hUStkvkPP4afOmicE0+LYPoHGUyNhjL8QxoxQGGMvhPGMSkD8448/ZUGE0TuSS9PMsZftGB6TivpNWkt7eNbRV1DKRYMpTFRn6okOdpBgTh8YK17xRCnjUillOYVvXqeDRLO8eMl/5DfP63wFhbFdmnyWN8hayvQ872RB4TjMTuNfPRoPPfyIKvfYURjLesOcWAnm7BowbwyAMa0WzH1KK9e/uEHGbnY4IdgxdasWkYjOHlmeJ/LqPUEpswbrgmbNv0XylrQHrc00x9Gho6zd76WY0tJA4dvk2HCMOT/62FP2w54KKEwq57SIgYmujv1Mnuf6Cq3B3333vZBDH6HPqBnAoV0w72urxtyZoTBn1oA5thKMV+/Wzjd69x8mCxQMpyrz7DLTtAaTp88pW93KQ4N1QavWrLMyMXS+sALNDt9B6cy48BWU+bfcJY3AtdqyhO10eQwv1i1qKR2mdceu8ltZytTlUrtadOgOv+op6NexCOaducCNl8OYVV3INSZeAuPORjCNYjmfGZWcvjGJQDQ4KUeOSpsVwcsfO37q7Ylg1atsXrQuiHtr9RqrM6WUyXOczjz7vHuuky+gjJs8UwjmOutbHu/hOFlQOL7TWWOZhc3aumWCnCq0Sk6ccytGN6uBI7OrATMCYMwJU5o7LRDG5GAYP31qay8zTelckUxNrDbVTIbnWP6Zx/z+ZCHXlsfOBt1wfA0C53PODAqOwyTHc1vIiaBbos+gEbJWyp7u/sAnNx5JmZa07thNokTZBU3kxS6+1skrrDLNn7/AwXtaAXMCgDnVRXONWTVgzqoBY8z/wXhVTecon3/xpdJeEmql9zjB9uI/Cylr56OoMbgMC/5SkFXYlBk3SfTKLcXGWsVhTNmZ2noiaOFb17nSQm9827ZTX/x2lnl1zxuEYNaR76g+pTJ5DcHgxcvzUTyzBjD1MmBOGIzZNYRcY1aY8p6X97U7AoURNM59GRxyI9gy1VydGjVevQ6ixH1PApRyIVgXxjRPvuSLxLq0WC3eM7gwc671hjcfnC1K8V/FMo/mGjG3sJQ5T1hbhYEjxERHJmZiy1dbT65MTSzxyVMw7q4P48bKMGeHwJxTA8Zsrb3VYUyoDOOuxjCPHLYJZmyeK0dCqINcp5nm+KujbCXufxKglIuTpQtjbhbndTQ9brnD6fWkZ6bmNfT5bXYUbvzi/0igVaBjxFRYX649Hih8WQrn1WHRySUS3UuFk9gtz8N4sB2M6ZfBnFkV5rxwmDeFw5wbBnN2dZh0rCZWhjEvCeaeHTa5XDFjQgF9EhV3dppnRS7TbfnSF/2+kRL1OAlQyo9gq8BJ0+bK3E4R7JoPk2SaRQYEtHiW4VYew4y//iZ7eklw0zadRKNPdN3xoOvIN9yR4Gq1E+Q1T6WX6SD12FGYHz8Bc3ErGNOqwJjpD3NemMLcGjDnVLdQA8bkS2HMjoL5yxdupnnwiHGy6mSbY2t6xGmSTJWSclCleoxtnkuvl2+gKILLwUTrAj/8+FOJzHDM1F60Xt9VD5QjU4QT3Y/C1xmwlzNY0qGLezLcqYKy8I57ERAeh6BacXhi5dMeZTpIJXZ/D+PV2yxTfCnM6ZcrQm8Ks1BDaS3nurNCYU6+GMacaJg7lMes78lVNZLLZVU9NVLgZwUul3I6yLf4lfU59X3LJdDhLJDCjVMMtekdc5pggmHHXn0G2ud6luEs6733P5LOwvG75/UDTniNL6AsXrJMxjk6M/ctfkiV6cQfB2BsXgNj+fUwZteEwUjUjKowSKyguiKWn7VJJsETLoQxPwnmzi/dyH373fdl8YSRPpIqBCdmy3s6bSRmS+Id9wZrS+Os98lGsfS9y5VggsJ/WsFIEUOCQrJbwpvaIrLiBJN4ynpmMkYmyfk0b8c731dQHn/qaQTUTESlkFhMW2htDzm0B+Znz8J4chiMm1NhjK8Mc1JlmcMKicScUMsMh8KcTZDY6jBnVIM59gLJ0DB3/+BG7vbvv5clVOaayTKgkJulCHZDlnS4Vc+cegaHJyinhWBux2jVvqtosdZclSiuPvOlKWlZ9bD9a/XqQc8ydDkrnlglHYWm1HPHwUnBoZ2UNa+8g2qRCSjMSsSKCVcCj/WHMScRxuiLYIy+AObkKjCncdWnmiJvZjVF6Cx+DlGmmL/x79OCYYzyg7Gkq2i+k9zfd+1CYbMrJO7t7i0rE63JJdl8zqJWHd1XokqDj9pMKTcnS0Obl+dfeFk0T7/R1U7DsT6HRKWgU9vWMA9YG641dDkA/r3kPzKdoUM0b8Ftih0v91TwMLOeOLQXxvb3Ybz5IHbd3RlbBocAU0KBSZfBGFUJxgR/mDeGCIwpQTCmBsOYFgJzRogs8fFoTAuGOT1YSBVyJ/Laf8B4doZb/Sn0mJnKUzUsziZWOVb8rL5r00ztZU6XZ/JgWSFlqf8fXLZIlie09Og9UF4m6p6lobIbiYDIVNx0TWvg/SdhHtpfQtOm3Xo/LgiNx/+FxuGuh9Q7OKSepYEkH94H87dvgS0vw9z4LxhPjIR5b1sYs5JgjAuAMfIiYMzFwNRqwKRgmJNDJIxoTg6yCVafSaRF6lQiCMaNgTCmBMK8MQjGqAtgTIuA+cnqEuRSc7lZzT8sVsikY+Wc59raazlX7MBM23G+7bY8QCl3DdagbNn6tYQu+TCxVtqqztyXOWBqPqpGpmBFs8uBibEovqktjKWjULzyJpgbHsB/RnZBj/w4XJkRgRfvng5zy2swPl4H492VMDYtg/Hi3TBWz0bxIyNRvKgbihc0gjkzBcb4GjCGXQJzyD9gDKsEY9SlMEnuxBAYE4JhTgqBMZHHYBiTgmBakHgxyZ4SBJNECpn8bnUA/j7hchjD/GAsagdj13a7Y9mrStu/F7NMzXUzw1pjHVrLIxMZaKXeesfH+fhJwEFw+WqwBoXLfZweOFNXNcFcXquZkIOwpDy80rka0OcCGN39YPTwQ3FPP6D/ZcDQIGBIAND/Uhh9KsPodxGMvpVg3PB/KL7eDwavueECFPe/EMbQy2CMqApjVCCMMSEwx1WDMb4aTGJCCIzxweo4IUiIFrInBMGcaIEkEiR8ciDMSYEwJwSov/G3URyfQ2G8cmcJraUwu5MRt6Caasz1dKI0qUywVx0/C5eG1MaoCWUPS3qDg+Dy12BCl8l/wcq8X500p0lmI9CzDEvMk+jXm93CgCFVYPYPhDEgEOZAjQCYgwJgDA6AMSQQ5tBAORrDgiwEwhwRBGNkCIxRITBGh8AYEwxzTBDMscEwx5FsIgjmuGAYPI7n50BltseRyECYEwlqKREIc3wAjLFVxayL1i6+CubOrV7JffiRFWpKF5ns7ky5Eaw+k1yCzld6fiPs3lPGBY9S4CD49GgwQWFaar3GrREalWK9xt8y1TpDMjkH1RO4tzYXb/QIB4ZcDrNfVUXuoEAYGoODrO8kOwjG0GAh2BwWCGN4EMwRITBJspAdCHNUIMzRQTbRhhw16UEwxgTYMMeS6AAx5TZGXgxjgB+MWSkwPnjSK7EHDx7EyHGTUbVGrBDsPtZ6ToVUMIMazNWkqmExeHHD8SJpZYOUeyb+xTtFXoidVSBxWCHZGpP1hmlJg03IQ0RSLtZ2qSUko38AjAEBMCxN5tEYUBXGQGpykMLgQJiDq8KgVlObhyuYJNgGnSt1NEdVhTmaJjwQxmh2AH6nWfeHOaaqEE1iTRI7uSaM9Qtg/nnIK7lvvvUOGjRrJ+FFvrhNE6qnQZwOam3VWqw/XxIcgelz5p82cgmb4PJYTToRKNyIFi8v3Uyytdg5JjOHOTwxDyEJebi3XZSYawysKuZaQGKpwXK0PsuxKswhJDlAafRwmuwAgTHcA8P8YQyrosbqkVVhjuTRH8YIfxhDL4LZ3w/G+HAYq6fC3PerV2K5CDJttvo/DJwlOJ0pGw5nSpGcKeB3doh2V/XAsVLeSlteoJzWMdgTFP4nlJyGrRBUO9nNo3Y6XtRi/7i6GNo4EYcHBgKDOS4rTVagZpN4Bwb5C8nm0ACBItvC0KowhrED+KN4iAKJNof7wxx2OQySer0fiifFwlg7F+aenV6JpTy9Zp2smF0eGm3tD851kOk+1roIVuQSnBIxJ2zHqa5DnwQoZ5RggvLbz9txTa/eqFIrVZbHFNFWRqGVH0ytqFInH41y0vH+NdWBkf5Km8Vse5DL3wf6wyQG+cOgybY02hxK7faHOdQfBonl7zwOrKxI7V8JxfOLULzxQRjWXFy3hVPee/9DdLu2nyxSKEfKy7zWSbBlml3amyVh1/DYVLz7nuvN8qcTlDNOsLqvCWxZj4dum4GMZl3hHxYnDopO/pblM4n8ZCM4LhfhSXmY2yoGh/v7A0NptgNg9K8KkxigYAzwt2GTLPCHOdgfxiBqaiUYvTm18oMxoQ6MZcNhfLXJ1lapmeOfT1M+/nSz7M5gdijJVWOsK0mO3r+7Sea4S4L1+Ks0l+acyfa+bMYrL1DOAsFWHtOxg8Dbt+D3tTdh3t0PIrtpJwRFJEgiGslWDZktJNdMyMalMblomJuJZ7pFAIMutZywKjD6VYHR3x9G/yowhWB+v1wd+1WGyblyLz8U97kQxRPiUfxAfxgfroF52Ioba3LdecWmt95Gv8EjReMYRqQ51hqqnSg7eOEx/tqOleVQ0bHkQoLOD+fNSrTJaQDl7BBM8H7H/gQe7QMs7YD9W97CyudfQ/8x05BT2FKWFavWiJFlPZVVmYKAmExcFpmBdnkJePqqUBy94RKgfyWgdyUY11wAs6cfTB0o6c2FgygYt7SH8fR8GFs2wfjD4Q072bSECXgrnngKnbpeK3F0EqtTW53mV1aEnCRL8MJJbqZ0CH5msgI1l/8BTUuJtjhNkHudiWlSqdCN/dgwYHQlYPUwYNdX2HvwCN789Bvc9/DjGDl+qrzOl69XyqjL1+gXomZ6EUKTC9C2MA/LuiRg/8h4mNPqoXjhlTCWjYfx6lIYX78H4+BeN0K9kcqtIRtfewNjJ01FRn4R/GtESwBCR5r0+OlynqzPbmFHBb71lsRyXxGvYzncEvvU6jX2/Uq0wWkE5expsIbV8MaLC2AM8oMx9ELg3vbApyuBvw7aDcN31+z74yh+270XP/2yU/6H4dYfduLrnfvwh7yL6vhEOuWXn3/Gc889h0lTpqKwcQtUi6gD/+qRYiWikrhWq0hUUShNriMS5SDbRX6WRW6mEM2dhozcvbLxdfu+JZ79NINy9gkmNMkfroLBiBOnLYP8UMyo1MJWKH5qFrD5RWDPT7Kn1lcxTBP79uzG1s834/lnVmLhTbPRq1sXZGdnI7xmBELDIhARnYDoxHREJ2YgKjFTCBbCvGmtw1Q7pz4qtqzIpUm/ODgChc2vkMUWEc/nPUOQNjjdoUqfoUne8QWMefkw+vnBHMpFBT8c7emHP6/xw/6+l+O34TH4dVpD/LawC3bcMwjfPzAJ3y6dji+WzMK7i6bhlVvGYfXMgbh3WFdM7dEcNzTLRJuMaOTFhiG5dg0kxUQiKSEeyckpSEhMRVxiGmIT0xCTlIFoEpyoghFCsMMLdkWkXFMfW2NlvM2UaRAXDwYMGyMhzLPdpg6Cz7IGO8FKHfkTxY+NhdH/HzKlKR50Cf7sexH2XvcP7Orlh1+6+mFbJz981tYP77b2w8vN/bCqsR+WNPDDHfX+gZk5lTEq+3L0zQ5G96xwdMqJRouseBSmxSMvNREZKUlITk5GYmIK4klyUjpiSXCSIlhMNKNODrhprAWtsTXjMnBptUjpEEuXrdAGpOSznWFUTIIJrc2bX0Lx1ExZOjx6vR8O962MvX0uws5rK+H7Hhdia7dK+KRLZWy66jK80MkfT7YLwOKWwbilaSimNwrHiIJa6JNfG1fnRqN1Vh00So9DfmoCslISkZqcjKSkFCQkpSI+KR11kjIQk5QpWsyEeG8EawfKRkKmePiXVYtC9+v62e/XqihtaRNsmhXARHtCk3z0CIpXz8Nfg4PxRzc/7LvuAvx6bSX80KMStnWvhM+7VMZ7nS/Bhk6XYVW7qljaKgh3Na+G2Y3DMLawJgbUq43ueVG4IisGTTPiUD8tAdkpCUhPSUJKcgoSk9MsgtMRY43FkQkK7tqaIdqqyM2UHCqOtXlFLe3U24rWhg6CK5gGO6GJ3vUjjiwdib19quL3Tn7Y0cUP33W/EF92uQgfdq6MjR0vwdp2VfBo60D8q3kI5jWujslF4RhSLwLX1o3ElTkxaJlZxzLTCchMSVJanEwNTpOxOCYhDdEJ6YgiuZzqxKe7aSzfH0KNvTi4FlJzC3HHPffb/yK3IrafTXCFM9HeYDVi8c7tOLhsMnYOiMC2dn74sp0fPup4ATZ1qoz17S/DY62r4v4Wwbi1aSimFYVheP2auCE/El1yo9EmM1bMtNLiRKQmJSHZMtNxiamITUi1CE4XcjXBfNX/5aGREvjgO0TuuW8x9uyRJquQxGrYBJdn2uxpg/Uv97QUH9yHfS//Bz/ObIfNV1fBm8388FwjPzzZ7EIsbemP25uGYHrD6hjTIBwD6ltmOjMazTLqoCA1Drk008mJSE5KspytFCGZWhxRJwWhteNRJTQKl1eLRHx6XdwwaIS8GvnoUetf2Fb09rIjWX8Xgj3glCM7f8DO9Q9j8/ze2NAnFQ8198eC3P/D1Mx/YGTGxeibEYCu6dXRLjUcjRJrol5CJDLrRCE5Ngqx0VGIqFUb1cNqISg0HCE1aiMqPg2Fzdpg+JhJksq681fXu58pnnU5K/AhN5pS4TT4pIMCbk0P/HXkKHZ9+yW2bliJ1x6Yj+VT++PW/h1xY9emGNimPno2rYtOjeqibVF9tGnaCO3btEb37t0xbNhwLFh4K55e8yy2fv2N659NO6TEvSs4KBUn0FFOKE3437z/PHwYhw4cwP59+3DgwH55cyx3YZQmnmWfNvigjacCyjlHsDf4Ip7XnAug/E8Q/L8KF8EVeR58HqcMB8HnNfhvDy/juCL4bC74n8dpha3BFWma9LeGFy06m3ARfH4MPifhGoPPa/A5ifMm+hxHhTTRp/I2mfPwDoeJPj9NOhdxnuAzibNgmc4TfI7DRXAFGoPPo/zgXYOtzIn/eZyhDWKnE04NVu/pPS/nnJiGeZDTpG2mae4m297AvB7P304WJ19G6fU5GZT2XM7fvZ3DXXmev/kGR7mnXIYLxyvjeH+Tv5sm8e3/A1ffzUwZyzU5AAAAAElFTkSuQmCC" alt="Thomas Music Studio piano keys logo">
+        <span class="brand-copy"><span class="brand-name">Thomas Music Studio</span><span class="brand-tag">Play well together</span></span>
+      </a>
+      <div class="status"><i></i> Private journey</div>
+    </div>
+    <div class="hero-main">
+      <div class="eyebrow">My Play Well Journey</div>
+      <h1>Hey Steven, this is <em>your journey.</em></h1>
+      <p class="hero-copy">Everything from your lessons in one place: what to work on this week, your recap sheets, and every lesson recording so you can go back and hear exactly what we played.</p>
+    </div>
+  </section>
+
+
+  <div class="yp-room" id="yp-room" hidden>
+    <div class="yp-room-bar"><b id="yp-room-title">Play Well Lab</b><button type="button" class="yp-close" id="yp-close" style="min-height:44px;min-width:44px">Close</button></div>
+    <iframe id="yp-frame" title="Play Well Lab practice tool" allow="autoplay; microphone; midi"></iframe>
+    <p class="yp-room-foot">Practicing here counts toward your streak.  Tap Close when you are done.</p>
+  </div>
+
+
+  <div class="grid">
+    <div class="stack">
+      <section class="card sheet" id="practice-sheet">
+        <div class="card-label">&#128221; This week's sheet</div>
+        <h2>One page for the week</h2>
+
+        <p class="sheet-date">After your October 15 lesson</p>
+
+        <div class="sheet-plan">
+          <div><span>Today</span>Own all six chords in three shapes: root, first and second inversion.</div>
+          <div><span>How we get there</span>We play each shape slowly as block chords, then connect them up and down the ladder.</div>
+          <div><span>Next time</span>Voice leading: choosing the closest shape so your hand barely moves.</div>
+        </div>
+        <div class="sheet-small">
+          <div class="sheet-small-label">Your one small thing &middot; 5 minutes</div>
+          <h3>The root position ladder</h3>
+          <p>Play the six chords up and back down as block chords, left hand on the root. Say the number out loud as you play. Slow enough that every chord is clean.</p>
+        </div>
+
+        <div class="sheet-chart">
+          <div class="sheet-small-label">See it written down</div>
+          <div class="sheet-chords"><div><b>C</b><i>1</i></div><div><b>Dm</b><i>2</i></div><div><b>Em</b><i>3</i></div><div><b>F</b><i>4</i></div><div><b>G</b><i>5</i></div><div><b>Am</b><i>6</i></div></div>
+          <p>Play left to right, then back. Same six chords in every shape.</p>
+        </div>
+
+        <button type="button" class="sheet-print no-print" onclick="window.print()">Print this sheet</button>
+      </section>
+
+      <section class="card focus">
+        <div class="card-label">&#127919; Current focus</div>
+        <h2>Owning every shape before moving on.</h2>
+
+        <p>You now have the complete vocabulary: all six diatonic triads in C major, in root position, first inversion, and second inversion. The goal this week is to get these shapes so solid under your hands that you stop thinking about which notes to play and start thinking about where to go.</p>
+
+        <p>Once you can play the ladder up and down without stopping to figure out the next shape, you are ready for voice leading: choosing the closest inversion between chords so your hand barely moves.</p>
+
+
+        <div class="why"><strong>Why this matters:</strong> these three shapes, across six chords, are the building blocks for everything that comes next. Owning them frees your hands to think about music instead of mechanics.</div>
+
+      </section>
+
+      <section class="card">
+        <div class="card-label">&#127929; This week's practice</div>
+        <h2>Three ladders and a metronome</h2>
+
+        <div class="practice-list">
+
+          <div class="practice"><div class="num">1</div><div><h3>Root position ladder</h3><p>All six chords, up and back down, as block chords. Left hand plays the root underneath each one. Say the scale degree number out loud as you play. Go slow enough that every chord is clean.</p></div></div>
+
+          <div class="practice"><div class="num">2</div><div><h3>First inversion ladder</h3><p>Same six chords in first inversion. Notice the 1-2-5 grip and the wider stretch on top. Left hand still plays the root.</p></div></div>
+
+          <div class="practice"><div class="num">3</div><div><h3>Second inversion ladder</h3><p>Same six chords in second inversion. The 1-3-5 grip is back, but the stretch is at the bottom now.</p></div></div>
+
+          <div class="practice"><div class="num">4</div><div><h3>Arpeggiate any chord</h3><p>Pick any chord from any position and break it open. Play the notes one at a time in different orders. Hang out and get familiar with the shape.</p></div></div>
+
+          <div class="practice"><div class="num">5</div><div><h3>Metronome test</h3><p>Set a metronome to 50 BPM and play the root position ladder on the beat. Once clean, move to 60. Once 60 is clean, move to 65. Do not skip ahead.</p></div></div>
+
+        </div>
+
+      </section>
+
+      <section class="card">
+        <div class="card-label">&#127925; Sheet music</div>
+        <h2>Your chord charts and practice sheets.</h2>
+        <p>Printable reference for what your hands already know — chord shapes, inversions, and the patterns from your lessons.</p>
+
+
+      </section>
+
+      <section class="card">
+        <div class="card-label">&#127916; My videos</div>
+        <h2>Your lessons, in one place.</h2>
+        <p>Your folder holds your recap sheets and your lesson recordings. It opens in a new tab. The video files are large, so use Wi-Fi where you can.</p>
+        <div class="actions">
+
+          <a class="btn btn-primary" href="https://lilburnpianostudio-my.sharepoint.com/:f:/g/personal/studio_lilburnpianolessons_com/IgBHmtH6bKTQQrWGXVSsCVP3AQ2wI_eGrMKazMOQZBd9a-U" target="_blank" rel="noopener noreferrer">Open my recordings and recaps</a>
+
+
+        </div>
+
+        <div class="practice-list">
+
+
+          <div class="practice"><div class="num">4</div><div><h3>The Full Vocabulary</h3><p>October 15, 2026 &middot; recap sheet and full lesson recording</p></div></div>
+
+          <div class="practice"><div class="num">3</div><div><h3>Inversions as Building Blocks</h3><p>August 14, 2026 &middot; recap PDF and full lesson recording</p></div></div>
+
+          <div class="practice"><div class="num">2</div><div><h3>First Inversions in C Major</h3><p>July 11, 2026 &middot; recap PDF</p></div></div>
+
+          <div class="practice"><div class="num">1</div><div><h3>Diatonic Triads in C Major</h3><p>July 3, 2026 &middot; recap PDF</p></div></div>
+
+
+        </div>
+
+      </section>
+    </div>
+
+    <aside class="stack">
+      <section class="card yp" id="your-practice" data-lab-base="../">
+        <div class="card-label">&#127929; Your practice</div>
+        <h2>This week in the Lab.</h2>
+
+
+
+        <div class="yp-empty"><strong>Nothing assigned yet.</strong><span>After your next lesson, Ben adds the Lab tools for your week right here.</span></div>
+
+
+
+        <div class="yp-progress" id="yp-progress" hidden>
+          <div class="yp-stat"><b id="yp-days">0</b><span>day streak</span></div>
+          <div class="yp-stat"><b id="yp-today">0</b><span>of <span id="yp-goal">15</span> minutes today</span></div>
+          <div class="yp-stat"><b id="yp-chords">0</b><span>chords certified</span></div>
+          <div class="yp-stat"><b id="yp-passed">0</b><span>Lab levels passed</span></div>
+        </div>
+        <p class="yp-quiet" id="yp-quiet">Your streak shows up here after you practice in the tools above.</p>
+
+        <p class="yp-device" style="margin-top:12px;font-size:12px;line-height:1.45;color:var(--mid)">Your practice progress is saved on this device and in this browser only.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-label">&#9989; This week's tracker</div>
+        <h2>Five minutes counts.</h2>
+        <div id="checklist">
+
+          <label class="check"><input type="checkbox"><span class="box">&#10003;</span><span>Root position ladder, up and down, clean</span></label>
+
+          <label class="check"><input type="checkbox"><span class="box">&#10003;</span><span>First inversion ladder, up and down, clean</span></label>
+
+          <label class="check"><input type="checkbox"><span class="box">&#10003;</span><span>Second inversion ladder, up and down, clean</span></label>
+
+          <label class="check"><input type="checkbox"><span class="box">&#10003;</span><span>Arpeggiate at least three chords from memory</span></label>
+
+          <label class="check"><input type="checkbox"><span class="box">&#10003;</span><span>Metronome: root position ladder at 50 BPM</span></label>
+
+        </div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <p class="cheer" id="cheer"></p>
+      </section>
+
+      <section class="card" id="journey-tools">
+        <div class="card-label">&#129520; Practice tools</div>
+        <h2>Keep exploring.</h2>
+        <div class="tools" data-lab-url="https://lilburnpianostudio.github.io/play-well-lab/">
+
+          <a class="tool" href="https://lilburnpianostudio.github.io/play-well-lab/chord-compass.html" target="_blank" rel="noopener noreferrer"><span>&#129517;</span><b>Chord Compass</b><span>See what the notes become.</span></a>
+
+          <a class="tool" href="https://lilburnpianostudio.github.io/play-well-lab/circle-of-fifths.html" target="_blank" rel="noopener noreferrer"><span>&#127744;</span><b>Circle of Fifths</b><span>Find keys and movement.</span></a>
+
+          <a class="tool" href="https://lilburnpianostudio.github.io/play-well-lab/songwriter-bench.html" target="_blank" rel="noopener noreferrer"><span>&#127925;</span><b>Songwriter Bench</b><span>Write your own song, chords and all.</span></a>
+
+          <a class="tool" href="https://lilburnpianostudio.github.io/play-well-lab/rhythm-track.html" target="_blank" rel="noopener noreferrer"><span>&#129345;</span><b>Rhythm Track</b><span>Groove ladder, beginner to pro.</span></a>
+
+        </div>
+        <div class="actions"><a class="btn btn-secondary" href="https://lilburnpianostudio.github.io/play-well-lab/" target="_blank" rel="noopener noreferrer">Open Play Well Lab</a></div>
+      </section>
+<script>
+/* Story 12.4: a Lab tool in this card opens INSIDE this page, in the same
+   practice area the "Your practice" panel uses, so the practice lands in the
+   copy of saved data this page reads (a new tab gets a different copy when
+   Wix frames the page).  Only links under tools.labUrl that name one Lab
+   page are routed.  Other links, the "Open Play Well Lab" button, and a page
+   with no practice area keep their plain new-tab behavior. */
+(function () {
+  'use strict';
+  var card = document.getElementById('journey-tools');
+  var room = document.getElementById('yp-room');
+  var frame = document.getElementById('yp-frame');
+  var panel = document.getElementById('your-practice');
+  if (!card || !room || !frame || !panel) return;
+  var list = card.querySelector('.tools');
+  var labUrl = (list && list.getAttribute('data-lab-url')) || '';
+  var base = panel.getAttribute('data-lab-base') || '';
+  if (!labUrl) return;
+  var LAB_PAGE = /^[a-z0-9-]+\.html(\?[A-Za-z0-9=&_.-]*)?$/;
+  Array.prototype.forEach.call(card.querySelectorAll('.tools a.tool'), function (link) {
+    var url = link.getAttribute('href') || '';
+    if (url.indexOf(labUrl) !== 0) return;
+    var src = url.slice(labUrl.length);
+    if (!LAB_PAGE.test(src)) return;
+    var nameEl = link.querySelector('b');
+    link.setAttribute('data-lab-src', src);
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      if (typeof window !== 'undefined' && typeof window.ypOpen === 'function') { window.ypOpen(src, (nameEl && nameEl.textContent) || 'Play Well Lab'); return; }
+      frame.src = base + src;
+      var title = document.getElementById('yp-room-title');
+      if (title) title.textContent = (nameEl && nameEl.textContent) || 'Play Well Lab';
+      room.hidden = false;
+      try { room.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { room.scrollIntoView(); }
+    });
+  });
+})();
+</script>
+    </aside>
+  </div>
+
+  <div class="privacy"><span>&#128274;</span><div><b>Your Journey is private.</b>This page is yours. Other students cannot see it, and it does not appear in the site menu or in search results.</div></div>
+  <p class="foot"><a href="https://www.lilburnpianolessons.com/" target="_top">&larr; Back to studio home</a> &nbsp;&middot;&nbsp; Need help? Email <a href="mailto:studio@lilburnpianolessons.com">studio@lilburnpianolessons.com</a></p>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  // Key is derived from the slug + tracker.version in the data file. Bump the version
+  // whenever the item list changes, or saved ticks land on the wrong rows.
+  var key='tms-journey-1cb7b5bb8958cd22c0d2510a636b27ec-practice-v2';
+  var boxes=Array.prototype.slice.call(document.querySelectorAll('#checklist input'));
+  var bar=document.getElementById('bar');
+  var cheer=document.getElementById('cheer');
+  var state=[];
+  try{state=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+  function paint(){
+    var done=boxes.filter(function(box){return box.checked}).length;
+    bar.style.width=(done/boxes.length*100)+'%';
+    cheer.textContent=done===boxes.length?'All five done. That is a real week of practice. \uD83C\uDFC6':done?'Nice. '+done+' of '+boxes.length+' done this week.':'';
+  }
+  boxes.forEach(function(box,index){
+    box.checked=!!state[index];
+    box.addEventListener('change',function(){
+      try{localStorage.setItem(key,JSON.stringify(boxes.map(function(item){return item.checked})))}catch(e){}
+      paint();
+    });
+  });
+  paint();
+})();
+</script>
+
+
+
+
+<script src="../journey.js"></script>
+
+<script>
+/* "Your practice" panel.  Lab tools open INSIDE this page (the #yp-frame
+   element above), never as a new top-level tab.  Why: when Wix shows this
+   page in a frame, the browser keeps a separate copy of saved data for it.
+   A tool opened in a frame inside this page shares that same copy, so the
+   streak it records is the streak this panel reads.  THIN-LOADER.md, G3.
+   Read-only: this script never writes the Journey keys.  Any failure falls
+   back to a kind sentence, never to error text. */
+(function () {
+  'use strict';
+  var panel = document.getElementById('your-practice');
+  var room = document.getElementById('yp-room');
+  var frame = document.getElementById('yp-frame');
+  if (!panel || !room || !frame) return;
+  var base = panel.getAttribute('data-lab-base') || '';
+  var roomTitle = document.getElementById('yp-room-title');
+  var closeBtn = document.getElementById('yp-close');
+  var poll = null;
+
+  function text(id, value) { var el = document.getElementById(id); if (el) el.textContent = value; }
+
+  function quiet(message) {
+    var el = document.getElementById('yp-quiet');
+    if (!el) return;
+    el.textContent = message;
+    el.hidden = !message;
+  }
+
+  function paint() {
+    var box = document.getElementById('yp-progress');
+    if (!box) return;
+    var snap = null;
+    try { snap = window.Journey && window.Journey.snapshot ? window.Journey.snapshot() : null; } catch (e) { snap = null; }
+    if (!snap || !snap.streak) {
+      box.hidden = true;
+      quiet('Your streak shows up here after you practice in the tools above.');
+      return;
+    }
+    var passed = snap.passedPatterns || [];
+    var chords = snap.certifiedChords || [];
+    var s = snap.streak;
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-pass]'), function (item) {
+      var id = item.getAttribute('data-pass');
+      if (id && passed.indexOf(id) !== -1) {
+        item.classList.add('is-passed');
+        var go = item.querySelector('.yp-go');
+        if (go) go.textContent = 'Passed';
+      }
+    });
+    if (!snap.persistent) {
+      box.hidden = true;
+      quiet('This browser is not saving practice progress right now, so your streak cannot show here.  Your practice still counts.');
+      return;
+    }
+    var fresh = !s.days && !s.minutesToday && !chords.length && !passed.length;
+    if (fresh) {
+      box.hidden = true;
+      quiet('No streak yet, and that is fine.  Practice 15 minutes in the tools above and your first day shows up here.');
+      return;
+    }
+    text('yp-days', String(s.days || 0));
+    text('yp-today', String(Math.min(s.minutesToday || 0, s.goalMinutes || 15)));
+    text('yp-goal', String(s.goalMinutes || 15));
+    text('yp-chords', String(chords.length));
+    text('yp-passed', String(passed.length));
+    box.hidden = false;
+    if (s.welcomeBack) quiet('Welcome back.  Today counts.');
+    else if (s.countedToday) quiet('Today counts.  Nice work.');
+    else if (s.resting) quiet('Your streak is resting.  Fifteen minutes today picks it back up.');
+    else quiet('Fifteen minutes in any Lab tool makes today count.');
+  }
+
+  function open(src, title) {
+    frame.src = base + src;
+    if (roomTitle) roomTitle.textContent = title || 'Play Well Lab';
+    room.hidden = false;
+    try { room.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { room.scrollIntoView(); }
+    if (!poll) poll = setInterval(paint, 20000);
+  }
+
+  function close() {
+    room.hidden = true;
+    frame.src = 'about:blank';
+    if (poll) { clearInterval(poll); poll = null; }
+    paint();
+    try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* not important */ }
+  }
+
+  Array.prototype.forEach.call(panel.querySelectorAll('[data-lab-src]'), function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      open(link.getAttribute('data-lab-src'), link.getAttribute('data-title'));
+    });
+  });
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  window.ypOpen = open;  /* story 12.4: the tools card opens through here so the streak refresh starts too */
+  window.addEventListener('focus', paint);
+  paint();
+})();
+</script>
+
+<script>
+/* Auto-resize handshake for the GitHub-Pages thin-loader embed. When this
+   page is hosted at studio.github.io and shown inside a Wix iframe, it posts
+   its real height to the parent so the iframe can grow/shrink to fit -
+   solving the "embed does not resize to fit its content" problem the old
+   paste-into-Wix runbook documents (NEW-STUDENT-PORTAL-PAGE.md).
+
+   Harmless when NOT in an iframe (e.g. opened directly, or during a local
+   preview): postMessage to window.parent just talks to itself and nothing
+   reads it, so this never breaks a direct visit. */
+(function () {
+  'use strict';
+  if (window.self === window.top) return; // not embedded, nothing to report to
+
+  var lastSent = 0;
+  function reportHeight() {
+    var h = document.body.scrollHeight;
+    if (h === lastSent) return;
+    lastSent = h;
+    // '*' target origin: the receiving Velo code checks event.data.source
+    // before trusting anything, so this does not leak data by being loose.
+    window.parent.postMessage({ source: 'tms-journey-page', height: h }, '*');
+  }
+
+  reportHeight();
+  window.addEventListener('load', reportHeight);
+  window.addEventListener('resize', reportHeight);
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  } else {
+    // Fallback for older WebViews without ResizeObserver: poll briefly after
+    // load, since fonts/images can still change layout after 'load' fires.
+    var ticks = 0;
+    var poll = setInterval(function () {
+      reportHeight();
+      if (++ticks > 20) clearInterval(poll);
+    }, 250);
+  }
+})();
+</script>
+</body>
+</html>
